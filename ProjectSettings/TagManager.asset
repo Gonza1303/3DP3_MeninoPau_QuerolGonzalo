@@ -8,6 +8,8 @@ TagManager:
   - Checkpoint
   - ScenePortal
   - Elevator
+  - Goomba
+  - Bridge
   layers:
   - Default
   - TransparentFX
