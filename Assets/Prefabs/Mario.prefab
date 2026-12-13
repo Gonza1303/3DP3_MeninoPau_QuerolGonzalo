@@ -112,6 +112,37 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 0.5
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &3413443536245901766
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6132775511460882513}
+  m_Layer: 0
+  m_Name: Center
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6132775511460882513
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3413443536245901766}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1475283023195256494}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &3849055728876850300
 GameObject:
   m_ObjectHideFlags: 0
@@ -264,9 +295,9 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7138917045483694192}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Mario
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -411,6 +442,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SuperMario
       objectReference: {fileID: 0}
+    - target: {fileID: 100098, guid: 2c49a169fa02b2545921fcc829011ecb, type: 3}
+      propertyPath: m_Layer
+      value: 3
+      objectReference: {fileID: 0}
     - target: {fileID: 400098, guid: 2c49a169fa02b2545921fcc829011ecb, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -473,6 +508,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 400098, guid: 2c49a169fa02b2545921fcc829011ecb, type: 3}
       insertIndex: -1
       addedObject: {fileID: 644102520641970083}
+    - targetCorrespondingSourceObject: {fileID: 400038, guid: 2c49a169fa02b2545921fcc829011ecb, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6132775511460882513}
     - targetCorrespondingSourceObject: {fileID: 400012, guid: 2c49a169fa02b2545921fcc829011ecb, type: 3}
       insertIndex: -1
       addedObject: {fileID: 4527097716718740185}
@@ -511,7 +549,7 @@ MonoBehaviour:
   m_WalkSpeed: 5
   m_RunSpeed: 8
   m_RotationLerpPct: 10
-  m_LongJumpVelocity: 4
+  m_LongJumpVelocity: 5
   m_VerticalSpeed: 0
   m_WallGravityReduction: 3
   m_MaxWallVelocity: 2
@@ -521,19 +559,24 @@ MonoBehaviour:
   m_AirControl: 2
   m_LastJumpFinishedTime: 0
   m_IsJumping: 0
+  m_IsFalling: 0
   m_JumpComboTime: 0.5
-  m_DoubleJumpSpeed: 5
-  m_TripleJumpSpeed: 10
+  m_DoubleJumpSpeed: 3.5
+  m_TripleJumpSpeed: 7
   m_WallJump: 0
   m_WallJumpForce: 12
   m_WallJumpDamping: 2
   m_WallNormal: {x: 0, y: 0, z: 0}
   m_WallJumpVelocity: {x: 0, y: 0, z: 0}
-  m_LongJumpVerticalVelocity: 2
+  m_LongJumpVerticalVelocity: 1.5
   m_LongJumpId: 3
   m_LastPunchFinishedTime: 0
   m_PunchComboTime: 1
   m_PlatformMaxAngle: 30
+  m_BridgeForce: 10
+  m_CenterMario: {fileID: 6132775511460882513}
+  m_MaxAngleToKillWithFeet: 30
+  m_KillEnemyJumpSpeed: 8
   m_RightKeyControl: 18
   m_LeftKeyControl: 15
   m_ForwardKeyControl: 37
@@ -585,6 +628,11 @@ Transform:
 --- !u!4 &1475283023195256466 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 400026, guid: 2c49a169fa02b2545921fcc829011ecb, type: 3}
+  m_PrefabInstance: {fileID: 1475283023194860552}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1475283023195256494 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 400038, guid: 2c49a169fa02b2545921fcc829011ecb, type: 3}
   m_PrefabInstance: {fileID: 1475283023194860552}
   m_PrefabAsset: {fileID: 0}
 --- !u!4 &1475283023195256554 stripped

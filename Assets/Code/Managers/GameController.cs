@@ -23,6 +23,8 @@ public class GameController : MonoBehaviour
     MarioController m_Player;
     bool m_GameOver;
     
+    List<GoombaEnemy> m_Enemies = new List<GoombaEnemy>();
+    
     
     List<IRestartGameElement> m_RestartGameElements = new List<IRestartGameElement>();
     /*
@@ -56,6 +58,12 @@ public class GameController : MonoBehaviour
     {
         foreach (IRestartGameElement l_RestartGameElement in m_RestartGameElements)
             l_RestartGameElement.RestartGame();
+        
+        foreach (GoombaEnemy l_Enemy in m_Enemies)
+        {
+            if (l_Enemy != null)
+                l_Enemy.Restart();
+        }
     }
 
     public void AddRestartGameElement(IRestartGameElement l_RestartGameElement)
@@ -98,6 +106,11 @@ public class GameController : MonoBehaviour
     public MarioController GetPlayer()
     {
         return m_Player;
+    }
+
+    public Vector3 GetPlayerCenter()
+    {
+        return m_Player.m_CenterMario.position;
     }
     
     static public GameController GetGameController()
@@ -368,6 +381,16 @@ public class GameController : MonoBehaviour
         return m_RefractionCubes;
     }
     */
+    
+    public void AddEnemy(GoombaEnemy enemy)
+    {
+        m_Enemies.Add(enemy);
+    }
+
+    public List<GoombaEnemy> GetEnemies()
+    {
+        return m_Enemies;
+    }
     
     public void SetFade(Fade fade)
     {
