@@ -42,6 +42,8 @@ public class MarioController : MonoBehaviour, IRestartGameElement
     public float m_WallJumpDamping = 4.0f;
     public Vector3 m_WallNormal = Vector3.zero;
     public Vector3 m_WallJumpVelocity = Vector3.zero;
+    private float m_WallJumpTime = 0.0f;
+    private bool m_CanMove = true;
 
     [Header("LongJump")] public float m_LongJumpVerticalVelocity = 2.0f;
     public int m_LongJumpId = 3;
@@ -127,15 +129,23 @@ public class MarioController : MonoBehaviour, IRestartGameElement
 
         Vector3 l_Direction = Vector3.zero;
 
-        if (Keyboard.current[m_RightKeyControl].isPressed)
-            l_Direction += l_Right;
-        else if (Keyboard.current[m_LeftKeyControl].isPressed)
-            l_Direction += -l_Right;
-        if (Keyboard.current[m_ForwardKeyControl].isPressed)
-            l_Direction += l_Forward;
-        else if (Keyboard.current[m_BackwardKeyControl].isPressed)
-            l_Direction += -l_Forward;
+        if (m_CanMove)
+        {
+            if (Keyboard.current[m_RightKeyControl].isPressed)
+                l_Direction += l_Right;
+            else if (Keyboard.current[m_LeftKeyControl].isPressed)
+                l_Direction += -l_Right;
+            if (Keyboard.current[m_ForwardKeyControl].isPressed)
+                l_Direction += l_Forward;
+            else if (Keyboard.current[m_BackwardKeyControl].isPressed)
+                l_Direction += -l_Forward;
+        }
+        else
+        {
+            UpdateWallJumpTime();
+        }
 
+        
         bool l_IsMoving = l_Direction.sqrMagnitude > 0.5f;
         float l_Speed = m_WalkSpeed;
         float l_AnimatorSpeed = 0.0f;
@@ -170,8 +180,9 @@ public class MarioController : MonoBehaviour, IRestartGameElement
             if (m_WallJump)
             {
                 m_WallJumpVelocity = m_WallNormal * m_WallJumpForce;
-                transform.rotation = Quaternion.LookRotation(m_WallNormal);
+                SetWallJumpTime();
                 m_WallJump = false;
+                m_CanMove = false;
                 m_JumpId = -1;
             }
             else if (Mouse.current.rightButton.isPressed)
@@ -220,7 +231,7 @@ public class MarioController : MonoBehaviour, IRestartGameElement
         {
             if (m_IsJumping)
             {
-                SetJumpComboTime(true);
+                SetJumpComboTime();
                 m_IsJumping = false;
             }
 
@@ -255,6 +266,8 @@ public class MarioController : MonoBehaviour, IRestartGameElement
                 m_CanJump = true;
                 m_WallJump = true;
                 m_LongJump = false;
+                transform.rotation = Quaternion.LookRotation(m_WallNormal);
+
                 if (m_VerticalSpeed > 0)
                     m_VerticalSpeed = 0.0f;
                 m_VerticalSpeed = Math.Max(-m_MaxWallVelocity, m_VerticalSpeed);
@@ -271,6 +284,19 @@ public class MarioController : MonoBehaviour, IRestartGameElement
         m_Animator.SetFloat("VerticalSpeed", l_AnimatorVerticalSpeed);
     }
 
+    void SetWallJumpTime()
+    {
+        m_WallJumpTime = Time.time;
+    }
+
+    void UpdateWallJumpTime()
+    {
+        if (Time.time - m_WallJumpTime > 0.5f)
+        {
+            m_CanMove = true;
+        }
+}
+    
     void UpdateJumpCombo()
     {
         float l_TotalTimeSinceLastJump = Time.time - m_LastJumpFinishedTime;
@@ -293,14 +319,9 @@ public class MarioController : MonoBehaviour, IRestartGameElement
         m_IsJumping = IsJumping;
     }
 
-    public void SetJumpComboTime(bool IsJumpComboTime)
+    public void SetJumpComboTime()
     {
         m_LastJumpFinishedTime = Time.time;
-    }
-
-    public void SetIsLongJumping(bool IsLongJumping)
-    {
-        m_LongJump = IsLongJumping;
     }
     
     public void SetIsFalling(bool IsFalling)
@@ -313,7 +334,7 @@ public class MarioController : MonoBehaviour, IRestartGameElement
             Punch();
     }
 
-bool CanPunch()
+    bool CanPunch()
     {
         return !m_IsPunching && !m_IsJumping;
     }
