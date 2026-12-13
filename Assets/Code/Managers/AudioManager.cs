@@ -53,6 +53,7 @@ public class AudioManager : MonoBehaviour
     {
         if (Instance != null && Instance != this)
         {
+            Instance.PlayMusic(m_Music);
             Destroy(gameObject);
             return;
         }
@@ -78,7 +79,15 @@ public class AudioManager : MonoBehaviour
     
     private void PlayMusic(AudioClip clip)
     {
-        if (clip == null || m_MusicSource.clip == clip) return;
+        if (clip == null) return;
+
+        if (m_MusicSource.clip == clip)
+        {
+            if (!m_MusicSource.isPlaying)
+                m_MusicSource.Play();
+
+            return;
+        }
 
         if (m_MusicFade != null) StopCoroutine(m_MusicFade);
         m_MusicFade = StartCoroutine(FadeToClip(clip));
@@ -105,7 +114,6 @@ public class AudioManager : MonoBehaviour
 
         m_MusicSource.clip = clip;
         m_MusicSource.Play();
-        PlayMusicFrom(clip, 31f);
         
         yield return Fade(0f, m_MusicVolume);
 

@@ -11,6 +11,8 @@ public class VideoTrigger : MonoBehaviour
     public Key m_StartVideoKey = Key.Enter;
     public Key m_StopVideoKey = Key.Space;
     public Key m_ReturnToCastleKey = Key.Escape;
+    public Key m_VideoForwardKey = Key.RightArrow;
+    public Key m_VideoBackwardKey = Key.LeftArrow;
     
     public Camera m_PlayerCamera;
     public Camera m_CinemaCamera;
@@ -80,6 +82,35 @@ public class VideoTrigger : MonoBehaviour
                 m_VideoPlayer.Play();
             }
         }
+
+        if (m_AlreadyActive)
+        {
+            if (Keyboard.current[m_VideoForwardKey].wasPressedThisFrame)
+            {
+                SeekVideo(5d);
+            }
+            else if (Keyboard.current[m_VideoBackwardKey].wasPressedThisFrame)
+            {
+                SeekVideo(-5d);
+            }
+        }
+    }
+
+    private void SeekVideo(double offset)
+    {
+        double targetTime = m_VideoPlayer.time + offset;
+        if (targetTime < 0d)
+        {
+            targetTime = 0d;
+        }
+
+        double videoLength = m_VideoPlayer.length;
+        if (videoLength > 0d && targetTime > videoLength)
+        {
+            targetTime = videoLength;
+        }
+
+        m_VideoPlayer.time = targetTime;
     }
     
     private void OnTriggerEnter(Collider collision)

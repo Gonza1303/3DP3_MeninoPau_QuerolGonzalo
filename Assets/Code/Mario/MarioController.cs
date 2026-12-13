@@ -12,7 +12,22 @@ public class MarioController : MonoBehaviour, IRestartGameElement
     Animator m_Animator;
     public Camera m_Camera;
 
-    [Header("HorizontalMovement")] public float m_WalkSpeed = 4.0f;
+    [Header("Idle Detection")]
+    [SerializeField] private float m_CameraResetTimeout = 5f;
+    [SerializeField] private float m_SpecialIdleTimeout = 10f;
+    [SerializeField] private float m_IdlePositionThreshold = 0.02f;
+    [SerializeField] private float m_IdleMouseDeltaThreshold = 0.1f;
+    [SerializeField] private string m_SpecialIdleTrigger = "SpecialIdle";
+    public bool m_IsIdle { get; private set; }
+    private CameraController m_CameraController;
+    private bool m_HasSpecialIdleTrigger;
+    private float m_CameraStillTimer;
+    private float m_PlayerStillTimer;
+    private bool m_CameraResetForIdle;
+    private Vector3 m_LastPlayerPosition;
+
+    [Header("HorizontalMovement")]
+    public float m_WalkSpeed = 4.0f;
     public float m_RunSpeed = 8.0f;
     public float m_RotationLerpPct = 10.0f;
     private Vector3 m_HorizontalVelocity = Vector3.zero;
@@ -90,6 +105,7 @@ public class MarioController : MonoBehaviour, IRestartGameElement
     {
         m_CharacterController = GetComponent<CharacterController>();
         m_Animator = GetComponent<Animator>();
+        m_CameraController = m_Camera.GetComponent<CameraController>();
     }
 
     void Start()
@@ -102,6 +118,8 @@ public class MarioController : MonoBehaviour, IRestartGameElement
 
         m_StartPosition = transform.position;
         m_StartRotation = transform.rotation;
+        m_LastPlayerPosition = transform.position;
+
         GameController.GetGameController().AddRestartGameElement(this);
     }
 
@@ -109,6 +127,9 @@ public class MarioController : MonoBehaviour, IRestartGameElement
     {
         if (CantMove())
             return;
+
+        UpdateIdleDetection();
+        
 
         if (Keyboard.current[m_DebugLockAngleKeyCode].wasPressedThisFrame)
         {
@@ -284,6 +305,63 @@ public class MarioController : MonoBehaviour, IRestartGameElement
         m_Animator.SetFloat("VerticalSpeed", l_AnimatorVerticalSpeed);
     }
 
+    private void UpdateIdleDetection()
+    {
+        float positionThresholdSquared = m_IdlePositionThreshold * m_IdlePositionThreshold;
+        bool playerMoved = (transform.position - m_LastPlayerPosition).sqrMagnitude > positionThresholdSquared;
+        bool cameraMoved = Mouse.current != null &&
+                           Mouse.current.delta.ReadValue().sqrMagnitude >
+                           m_IdleMouseDeltaThreshold * m_IdleMouseDeltaThreshold;
+
+        if (playerMoved)
+        {
+            m_CameraStillTimer = 0f;
+            m_PlayerStillTimer = 0f;
+            m_CameraResetForIdle = false;
+            if (m_CameraController != null)
+            {
+                m_CameraController.CancelIdleWaypointTransition();
+            }
+            if (m_IsIdle && m_HasSpecialIdleTrigger)
+            {
+                m_Animator.ResetTrigger(m_SpecialIdleTrigger);
+            }
+            m_IsIdle = false;
+        }
+        else if (!m_CameraResetForIdle)
+        {
+            if (cameraMoved)
+            {
+                m_CameraStillTimer = 0f;
+            }
+            else
+            {
+                m_CameraStillTimer += Time.deltaTime;
+                if (m_CameraStillTimer >= m_CameraResetTimeout)
+                {
+                    if (m_CameraController != null && m_CameraController.TryMoveToIdleWaypoint())
+                    {
+                        m_CameraResetForIdle = true;
+                    }
+                }
+            }
+        }
+        else if (!m_IsIdle)
+        {
+            m_PlayerStillTimer += Time.deltaTime;
+            if (m_PlayerStillTimer >= m_SpecialIdleTimeout)
+            {
+                m_IsIdle = true;
+                if (m_HasSpecialIdleTrigger)
+                {
+                    //m_Animator.SetTrigger(m_SpecialIdleTrigger);
+                }
+            }
+        }
+
+        m_LastPlayerPosition = transform.position;
+    }
+
     void SetWallJumpTime()
     {
         m_WallJumpTime = Time.time;
@@ -407,6 +485,11 @@ public class MarioController : MonoBehaviour, IRestartGameElement
         {
             if (CanAttachToPlatform(other))
                 AttachPlatform(other);
+        }
+        
+        else if (other.CompareTag("Coin"))
+        {
+            other.GetComponent<CoinItem>().Pick();
         }
         /*
         else if (other.CompareTag("Checkpoint"))

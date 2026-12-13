@@ -5,11 +5,13 @@ public class PlayerHealthManager : MonoBehaviour
 {
     public static PlayerHealthManager Instance { get; private set; }
     
-    public int m_MaxHealth = 100;
+    public int m_MaxHealth = 8;
+    public int m_Lifes = 3;
     private int m_CurrentHealth;
     private bool m_IsDead;
     
     public Action<int> OnHealthUpdated;
+    public Action<int> OnLifesUpdated;
 
     private void Awake()
     {
@@ -21,6 +23,8 @@ public class PlayerHealthManager : MonoBehaviour
         {
             Destroy(gameObject);
         }
+        
+        DependencyInjector.AddDependency<PlayerHealthManager>(this);
     }
     
     void Start()
@@ -37,7 +41,9 @@ public class PlayerHealthManager : MonoBehaviour
         if (m_CurrentHealth <= 0)
         {
             m_IsDead = true;
-            PortalController.Instance.Kill(true);
+            m_Lifes--;
+            //Falta veure com gestionar lo de quan et quedes sense vides
+            OnLifesUpdated?.Invoke(m_Lifes);
         }
     }
     
@@ -56,7 +62,6 @@ public class PlayerHealthManager : MonoBehaviour
     {
         return m_CurrentHealth < m_MaxHealth;
     }
-    
     
     public void RestartHealth()
     {

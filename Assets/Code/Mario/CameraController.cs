@@ -11,21 +11,79 @@ public class CameraController : MonoBehaviour
     float m_Yaw = 0.0f;
     float m_Pitch = 0.0f;
     public Transform m_LookAt;
+    [SerializeField] private Transform m_IdleWaypoint;
     public float m_MinDistance = 5.0f;
     public float m_MaxDistance = 8.0f;
+    [SerializeField] private float m_IdleTransitionDuration = 1.2f;
 
     public LayerMask m_LayerMask;
     public float m_AvoidWallsDistance = 5.0f;
+    private bool m_IsTransitioningToIdleWaypoint;
+    private float m_IdleTransitionElapsed;
+    private float m_IdleStartYaw;
+    private float m_IdleStartPitch;
+    private float m_IdleTargetYaw;
+    private float m_IdleTargetPitch;
+    private float m_IdleTransitionDistance;
+
+    public bool TryMoveToIdleWaypoint()
+    {
+        if (m_IdleWaypoint == null)
+            return false;
+
+        Vector3 l_Direction = (m_IdleWaypoint.position - m_LookAt.position).normalized;
+        m_IdleStartYaw = m_Yaw;
+        m_IdleStartPitch = m_Pitch;
+        m_IdleTargetYaw = Mathf.Atan2(l_Direction.z, l_Direction.x) * Mathf.Rad2Deg;
+        m_IdleTargetPitch = Mathf.Asin(Mathf.Clamp(l_Direction.y, -1.0f, 1.0f)) * Mathf.Rad2Deg;
+        m_IdleTransitionDistance = Mathf.Clamp(
+            Vector3.Distance(m_LookAt.position, transform.position),
+            m_MinDistance,
+            m_MaxDistance);
+        m_IdleTransitionElapsed = 0f;
+        m_IsTransitioningToIdleWaypoint = true;
+
+        return true;
+    }
+
+    public void CancelIdleWaypointTransition()
+    {
+        m_IsTransitioningToIdleWaypoint = false;
+    }
+
     void Start()
     {
-        
+        if (m_LookAt == null)
+            return;
+
+        Vector3 l_Direction = (transform.position - m_LookAt.position).normalized;
+        m_Yaw = Mathf.Atan2(l_Direction.z, l_Direction.x) * Mathf.Rad2Deg;
+        m_Pitch = Mathf.Asin(Mathf.Clamp(l_Direction.y, -1.0f, 1.0f)) * Mathf.Rad2Deg;
     }
 
     void LateUpdate()
     {
-        DeltaControl l_DeltaMouse = Mouse.current.delta;
-        m_Yaw = m_Yaw - l_DeltaMouse.x.value * m_YawSpeed * Time.deltaTime;
-        m_Pitch = m_Pitch + l_DeltaMouse.y.value * m_PitchSpeed * Time.deltaTime;
+        if (m_IsTransitioningToIdleWaypoint)
+        {
+            m_IdleTransitionElapsed += Time.deltaTime;
+            float l_Progress = m_IdleTransitionDuration <= 0f
+                ? 1f
+                : Mathf.Clamp01(m_IdleTransitionElapsed / m_IdleTransitionDuration);
+            float l_SmoothProgress = Mathf.SmoothStep(0f, 1f, l_Progress);
+            m_Yaw = Mathf.LerpAngle(m_IdleStartYaw, m_IdleTargetYaw, l_SmoothProgress);
+            m_Pitch = Mathf.Lerp(m_IdleStartPitch, m_IdleTargetPitch, l_SmoothProgress);
+
+            if (l_Progress >= 1f)
+            {
+                m_IsTransitioningToIdleWaypoint = false;
+            }
+        }
+        else
+        {
+            DeltaControl l_DeltaMouse = Mouse.current.delta;
+            m_Yaw = m_Yaw - l_DeltaMouse.x.value * m_YawSpeed * Time.deltaTime;
+            m_Pitch = m_Pitch + l_DeltaMouse.y.value * m_PitchSpeed * Time.deltaTime;
+        }
         
         m_Pitch = Mathf.Clamp(m_Pitch, m_MinPitch, m_MaxPitch);
         
@@ -33,7 +91,9 @@ public class CameraController : MonoBehaviour
         float l_PitchRadians = m_Pitch * Mathf.Deg2Rad;
         Vector3 l_Direction = new Vector3(Mathf.Cos(l_YawRadians) * Mathf.Cos(l_PitchRadians), Mathf.Sin(l_PitchRadians), Mathf.Sin(l_YawRadians) * Mathf.Cos(l_PitchRadians));
         float l_Distance = Vector3.Distance(m_LookAt.position, transform.position);
-        float l_CameraDistance = Mathf.Clamp(l_Distance, m_MinDistance, m_MaxDistance);
+        float l_CameraDistance = m_IsTransitioningToIdleWaypoint
+            ? m_IdleTransitionDistance
+            : Mathf.Clamp(l_Distance, m_MinDistance, m_MaxDistance);
         Vector3 l_DesiredPosition = m_LookAt.position + l_Direction * l_CameraDistance;
         
         Ray l_Ray = new Ray(m_LookAt.position, l_Direction);
