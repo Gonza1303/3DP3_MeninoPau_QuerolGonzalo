@@ -11,6 +11,7 @@ TagManager:
   - Goomba
   - Bridge
   - Coin
+  - Star
   layers:
   - Default
   - TransparentFX

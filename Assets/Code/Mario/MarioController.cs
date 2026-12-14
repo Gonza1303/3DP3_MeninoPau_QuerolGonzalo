@@ -491,6 +491,11 @@ public class MarioController : MonoBehaviour, IRestartGameElement
         {
             other.GetComponent<CoinItem>().Pick();
         }
+        
+        else if (other.CompareTag("Star"))
+        {
+            other.GetComponent<LifeItem>().Pick();
+        }
         /*
         else if (other.CompareTag("Checkpoint"))
         {
