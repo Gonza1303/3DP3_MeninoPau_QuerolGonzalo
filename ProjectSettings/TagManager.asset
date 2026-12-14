@@ -11,7 +11,11 @@ TagManager:
   - Goomba
   - Bridge
   - Coin
+<<<<<<< Updated upstream
   - Star
+=======
+  - PunchHitbox
+>>>>>>> Stashed changes
   layers:
   - Default
   - TransparentFX

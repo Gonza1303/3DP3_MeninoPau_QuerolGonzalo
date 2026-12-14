@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
@@ -9,6 +10,7 @@ public class GoombaEnemy : MonoBehaviour
         IDLE = 0,
         PATROL,
         CHASE,
+        HIT,
         DIE
     }
     
@@ -35,6 +37,12 @@ public class GoombaEnemy : MonoBehaviour
 
     private Vector3 m_StartPosition;
     private Quaternion m_StartRotation;
+    
+    [Header("Hit")]
+    public float m_HitDuration = 0.3f;
+    private float m_HitTimer;
+    private Vector3 m_RecoilVelocity;
+    public float m_RecoilForce = 10.0f;
 
     [Header("Death")]
     private bool m_IsDying;
@@ -66,6 +74,9 @@ public class GoombaEnemy : MonoBehaviour
                 break;
             case TState.CHASE:
                 UpdateChaseState();
+                break;
+            case TState.HIT:
+                UpdateHitState();
                 break;
             case TState.DIE:
                 UpdateDieState();
@@ -108,6 +119,22 @@ public class GoombaEnemy : MonoBehaviour
     {
         m_CurrentState = TState.CHASE;
         m_NavMeshAgent.isStopped = false;
+    }
+
+    public void SetHitState(Vector3 HitDirection)
+    {
+        if (m_CurrentState == TState.DIE || m_CurrentState == TState.HIT)
+            return;
+
+        m_PreviousState = m_CurrentState;
+        m_CurrentState = TState.HIT;
+        m_HitTimer = m_HitDuration;
+
+        HitDirection.y = 0.0f;
+        m_RecoilVelocity = HitDirection.normalized * m_RecoilForce;
+
+        m_NavMeshAgent.isStopped = true;
+        m_NavMeshAgent.ResetPath();
     }
 
     public void Kill()
@@ -209,12 +236,40 @@ public class GoombaEnemy : MonoBehaviour
     
     void SetNextChasePosition(Vector3 playerPosition, Vector3 directionToPlayer)
     {
-        Vector3 l_Direction = (directionToPlayer).normalized;
-        m_NavMeshAgent.destination = playerPosition - l_Direction;
+        m_NavMeshAgent.destination = playerPosition;
+    }
+    
+    private void UpdateHitState()
+    {
+        m_NavMeshAgent.Move(m_RecoilVelocity * Time.deltaTime);
+        m_RecoilVelocity = Vector3.Lerp(m_RecoilVelocity, Vector3.zero, 5.0f * Time.deltaTime);
+
+        m_HitTimer -= Time.deltaTime;
+        if (m_HitTimer <= 0.0f)
+        {
+            SetChaseState();
+        }
     }
     
     private void UpdateDieState()
     {
         m_CurrentState = TState.DIE;
+    }
+
+    void OnControllerColliderHit(ControllerColliderHit hit)
+    {
+        if (hit.gameObject.tag == "Player")
+        {
+            GameController.GetGameController().GetPlayer().Recoil(hit.normal);
+            SetHitState(hit.normal);
+        }
+    }
+    
+    private void OnTriggerEnter(Collider other)
+    {
+        if (other.tag == "PunchHitbox")
+        {
+            Kill();
+        }
     }
 }

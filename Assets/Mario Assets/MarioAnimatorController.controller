@@ -51,8 +51,7 @@ AnimatorState:
   m_CycleOffset: 0
   m_Transitions:
   - {fileID: -4669611674618613956}
-  m_StateMachineBehaviours:
-  - {fileID: 2893610264833516052}
+  m_StateMachineBehaviours: []
   m_Position: {x: 50, y: 50, z: 0}
   m_IKOnFeet: 0
   m_WriteDefaultValues: 1
@@ -244,7 +243,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: '::'
   m_PunchType: 1
   m_StartPunchPct: 0.25
-  m_EndPunchPct: 0.66
+  m_EndPunchPct: 0.75
 --- !u!1107 &-3980176173102807725
 AnimatorStateMachine:
   serializedVersion: 7
@@ -472,8 +471,7 @@ AnimatorState:
   m_CycleOffset: 0
   m_Transitions:
   - {fileID: 3736438107760769223}
-  m_StateMachineBehaviours:
-  - {fileID: 3695475788122127454}
+  m_StateMachineBehaviours: []
   m_Position: {x: 50, y: 50, z: 0}
   m_IKOnFeet: 0
   m_WriteDefaultValues: 1
@@ -615,8 +613,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PunchBehaviour
   m_PunchType: 2
-  m_StartPunchPct: 0.02
-  m_EndPunchPct: 0.06
+  m_StartPunchPct: 0.25
+  m_EndPunchPct: 0.75
 --- !u!1102 &2003128767461599386
 AnimatorState:
   serializedVersion: 6
@@ -629,8 +627,7 @@ AnimatorState:
   m_CycleOffset: 0
   m_Transitions:
   - {fileID: -5386097976662436676}
-  m_StateMachineBehaviours:
-  - {fileID: 5152207947086184574}
+  m_StateMachineBehaviours: []
   m_Position: {x: 50, y: 50, z: 0}
   m_IKOnFeet: 0
   m_WriteDefaultValues: 1
@@ -909,8 +906,7 @@ AnimatorState:
   m_CycleOffset: 0
   m_Transitions:
   - {fileID: -8665877388457142242}
-  m_StateMachineBehaviours:
-  - {fileID: -6262702668861975793}
+  m_StateMachineBehaviours: []
   m_Position: {x: 50, y: 50, z: 0}
   m_IKOnFeet: 0
   m_WriteDefaultValues: 1
@@ -937,8 +933,7 @@ AnimatorState:
   m_CycleOffset: 0
   m_Transitions:
   - {fileID: -3611399547532768320}
-  m_StateMachineBehaviours:
-  - {fileID: -3775062821332618982}
+  m_StateMachineBehaviours: []
   m_Position: {x: 50, y: 50, z: 0}
   m_IKOnFeet: 0
   m_WriteDefaultValues: 1

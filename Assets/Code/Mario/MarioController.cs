@@ -11,6 +11,7 @@ public class MarioController : MonoBehaviour, IRestartGameElement
     CharacterController m_CharacterController;
     Animator m_Animator;
     public Camera m_Camera;
+    PlayerHealthManager m_PlayerHealth;
 
     [Header("Idle Detection")]
     [SerializeField] private float m_CameraResetTimeout = 5f;
@@ -79,6 +80,8 @@ public class MarioController : MonoBehaviour, IRestartGameElement
     public Transform m_CenterMario;
     public float m_MaxAngleToKillWithFeet = 30.0f;
     public float m_KillEnemyJumpSpeed = 8.0f;
+    public float m_RecoilForce = 6.0f;
+    public float m_RecoilVerticalSpeed = 3.0f;
 
     [Header("Input")] public Key m_RightKeyControl = Key.D;
     public Key m_LeftKeyControl = Key.A;
@@ -121,6 +124,7 @@ public class MarioController : MonoBehaviour, IRestartGameElement
         m_LastPlayerPosition = transform.position;
 
         GameController.GetGameController().AddRestartGameElement(this);
+        m_PlayerHealth = PlayerHealthManager.Instance;
     }
 
     void Update()
@@ -450,9 +454,10 @@ public class MarioController : MonoBehaviour, IRestartGameElement
         
         else if (hit.collider.CompareTag("Goomba"))
         {
+            GoombaEnemy l_Goomba = hit.collider.GetComponent<GoombaEnemy>();
             if (CanKillWithFeet(hit.point))
             {
-                hit.collider.GetComponent<GoombaEnemy>().Kill();
+                l_Goomba.Kill();
                 JumpOverEnemy();
             }
         }
@@ -537,6 +542,32 @@ public class MarioController : MonoBehaviour, IRestartGameElement
                 GameController.GetGameController().EnterLevel(l_sceneName);
             }
         }
+        
+        else if (other.CompareTag("Goomba"))
+        {
+            m_PlayerHealth.TakeDamage(1);
+            GoombaEnemy l_Goomba = other.GetComponent<GoombaEnemy>();
+            Vector3 l_PushDir = transform.position - other.transform.position;
+            l_PushDir.y = 0.0f;
+            l_PushDir.Normalize();
+
+            Recoil(l_PushDir);
+            l_Goomba.SetHitState(-l_PushDir);
+        }
+    }
+        
+    public void Recoil(Vector3 HitDirection)
+    {
+        HitDirection.y = 0.0f;
+        HitDirection.Normalize();
+
+        m_IsGrounded = false;
+        m_CanJump = false;
+        SetIsJumping(true);
+        SetIsFalling(false);
+
+        m_HorizontalVelocity = HitDirection * m_RecoilForce;
+        m_VerticalSpeed = m_RecoilVerticalSpeed;
     }
 
     bool CanAttachToPlatform(Collider _Collider)
