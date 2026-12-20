@@ -33,7 +33,7 @@ public class KoopaShell : MonoBehaviour, IRestartGameElement
 
     private void Awake()
     {
-        CacheComponents();
+        RestartShellComponents();
     }
 
     private void Start()
@@ -41,7 +41,7 @@ public class KoopaShell : MonoBehaviour, IRestartGameElement
         GameController.GetGameController().AddRestartGameElement(this);
     }
 
-    private void CacheComponents()
+    private void RestartShellComponents()
     {
         if (m_Rigidbody == null)
         {
@@ -124,7 +124,7 @@ public class KoopaShell : MonoBehaviour, IRestartGameElement
 
     public void RestartGame()
     {
-        CacheComponents();
+        RestartShellComponents();
         transform.SetParent(null, true);
         m_State = TState.STOPPED;
         m_NextPlayerHitTime = 0f;
@@ -145,33 +145,21 @@ public class KoopaShell : MonoBehaviour, IRestartGameElement
         m_MovingDuration += Time.fixedDeltaTime;
         if (m_MovingDuration < m_MaxSpeedDuration)
         {
-            m_Rigidbody.linearVelocity = new Vector3(
-                m_MovementDirection.x * m_TargetHorizontalSpeed,
-                m_Rigidbody.linearVelocity.y,
-                m_MovementDirection.z * m_TargetHorizontalSpeed);
+            m_Rigidbody.linearVelocity = new Vector3(m_MovementDirection.x * m_TargetHorizontalSpeed,
+                m_Rigidbody.linearVelocity.y, m_MovementDirection.z * m_TargetHorizontalSpeed);
             m_VelocityBeforeCollision = m_Rigidbody.linearVelocity;
             return;
         }
 
-        Vector3 l_HorizontalVelocity = new Vector3(
-            m_Rigidbody.linearVelocity.x,
-            0f,
-            m_Rigidbody.linearVelocity.z);
-        l_HorizontalVelocity = Vector3.MoveTowards(
-            l_HorizontalVelocity,
-            Vector3.zero,
+        Vector3 l_HorizontalVelocity = new Vector3(m_Rigidbody.linearVelocity.x, 0f, m_Rigidbody.linearVelocity.z);
+        l_HorizontalVelocity = Vector3.MoveTowards(l_HorizontalVelocity, Vector3.zero,
             m_Slowdown * Time.fixedDeltaTime);
-        m_Rigidbody.linearVelocity = new Vector3(
-            l_HorizontalVelocity.x,
-            m_Rigidbody.linearVelocity.y,
+        m_Rigidbody.linearVelocity = new Vector3(l_HorizontalVelocity.x, m_Rigidbody.linearVelocity.y,
             l_HorizontalVelocity.z);
 
         if (l_HorizontalVelocity.sqrMagnitude <= m_StopSpeed * m_StopSpeed)
         {
-            m_Rigidbody.linearVelocity = new Vector3(
-                0f,
-                m_Rigidbody.linearVelocity.y,
-                0f);
+            m_Rigidbody.linearVelocity = new Vector3(0f, m_Rigidbody.linearVelocity.y, 0f);
             m_State = TState.STOPPED;
         }
 
@@ -180,11 +168,7 @@ public class KoopaShell : MonoBehaviour, IRestartGameElement
 
     private void OnCollisionEnter(Collision collision)
     {
-        if (TryCollectCoin(collision.collider))
-            return;
-
-        if (collision.collider.GetComponentInParent<MarioController>() != null ||
-            collision.collider.CompareTag("Player"))
+        if (collision.collider.GetComponentInParent<MarioController>() != null || collision.collider.CompareTag("Player"))
         {
             if (IsMoving)
                 KeepMovingInCurrentDirection();
@@ -206,13 +190,8 @@ public class KoopaShell : MonoBehaviour, IRestartGameElement
         if (l_WallNormal.sqrMagnitude < 0.25f)
             return;
 
-        Vector3 l_HorizontalVelocity = new Vector3(
-            m_VelocityBeforeCollision.x,
-            0f,
-            m_VelocityBeforeCollision.z);
-        Vector3 l_BounceVelocity = Vector3.Reflect(
-            l_HorizontalVelocity,
-            l_WallNormal.normalized);
+        Vector3 l_HorizontalVelocity = new Vector3(m_VelocityBeforeCollision.x, 0f, m_VelocityBeforeCollision.z);
+        Vector3 l_BounceVelocity = Vector3.Reflect(l_HorizontalVelocity, l_WallNormal.normalized);
         if (l_BounceVelocity.sqrMagnitude == 0f)
             return;
 
@@ -221,25 +200,18 @@ public class KoopaShell : MonoBehaviour, IRestartGameElement
         if (m_MovingDuration >= m_MaxSpeedDuration)
             l_BounceSpeed = l_BounceVelocity.magnitude * m_BounceFactor;
 
-        m_Rigidbody.linearVelocity = new Vector3(
-            m_MovementDirection.x * l_BounceSpeed,
-            m_Rigidbody.linearVelocity.y,
-            m_MovementDirection.z * l_BounceSpeed);
+        m_Rigidbody.linearVelocity = new Vector3(m_MovementDirection.x * l_BounceSpeed,
+            m_Rigidbody.linearVelocity.y, m_MovementDirection.z * l_BounceSpeed);
     }
 
     private void OnTriggerEnter(Collider other)
     {
-        TryCollectCoin(other);
-    }
-
-    private bool TryCollectCoin(Collider other)
-    {
-        CoinItem l_Coin = other.GetComponentInParent<CoinItem>();
-        if (l_Coin == null || !l_Coin.CanPick())
-            return false;
-
-        l_Coin.Pick();
-        return true;
+        if (other.CompareTag("Coin"))
+        {
+            CoinItem l_Coin = other.GetComponentInParent<CoinItem>();
+            if (l_Coin.CanPick())
+                l_Coin.Pick();
+        }
     }
 
     private void KeepMovingInCurrentDirection()
@@ -247,15 +219,11 @@ public class KoopaShell : MonoBehaviour, IRestartGameElement
         float l_HorizontalSpeed = m_TargetHorizontalSpeed;
         if (m_MovingDuration >= m_MaxSpeedDuration)
         {
-            l_HorizontalSpeed = new Vector2(
-                m_VelocityBeforeCollision.x,
-                m_VelocityBeforeCollision.z).magnitude;
+            l_HorizontalSpeed = new Vector2(m_VelocityBeforeCollision.x, m_VelocityBeforeCollision.z).magnitude;
         }
 
-        m_Rigidbody.linearVelocity = new Vector3(
-            m_MovementDirection.x * l_HorizontalSpeed,
-            m_Rigidbody.linearVelocity.y,
-            m_MovementDirection.z * l_HorizontalSpeed);
+        m_Rigidbody.linearVelocity = new Vector3(m_MovementDirection.x * l_HorizontalSpeed,
+            m_Rigidbody.linearVelocity.y, m_MovementDirection.z * l_HorizontalSpeed);
     }
 
     private void KickAwayFrom(Vector3 playerPosition)
@@ -288,9 +256,10 @@ public class KoopaShell : MonoBehaviour, IRestartGameElement
 
         Vector3 l_HorizontalVelocity = new Vector3(velocity.x, 0f, velocity.z);
         m_TargetHorizontalSpeed = l_HorizontalVelocity.magnitude;
-        m_MovementDirection = l_HorizontalVelocity.sqrMagnitude > 0f
-            ? l_HorizontalVelocity.normalized
-            : transform.forward;
+        if (l_HorizontalVelocity.sqrMagnitude > 0f)
+            m_MovementDirection = l_HorizontalVelocity.normalized;
+        else
+            m_MovementDirection = transform.forward;
         m_MovingDuration = 0f;
         m_VelocityBeforeCollision = velocity;
         m_State = TState.MOVING;
