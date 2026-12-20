@@ -1,7 +1,6 @@
 using UnityEngine;
 
-[RequireComponent(typeof(Rigidbody), typeof(Collider))]
-public class KoopaShell : MonoBehaviour
+public class KoopaShell : MonoBehaviour, IRestartGameElement
 {
     private enum TState
     {
@@ -35,6 +34,11 @@ public class KoopaShell : MonoBehaviour
     private void Awake()
     {
         CacheComponents();
+    }
+
+    private void Start()
+    {
+        GameController.GetGameController().AddRestartGameElement(this);
     }
 
     private void CacheComponents()
@@ -118,7 +122,7 @@ public class KoopaShell : MonoBehaviour
         return true;
     }
 
-    public void RestartShell()
+    public void RestartGame()
     {
         CacheComponents();
         transform.SetParent(null, true);
@@ -176,6 +180,17 @@ public class KoopaShell : MonoBehaviour
 
     private void OnCollisionEnter(Collision collision)
     {
+        if (TryCollectCoin(collision.collider))
+            return;
+
+        if (collision.collider.GetComponentInParent<MarioController>() != null ||
+            collision.collider.CompareTag("Player"))
+        {
+            if (IsMoving)
+                KeepMovingInCurrentDirection();
+            return;
+        }
+
         if (!IsMoving)
             return;
 
@@ -210,6 +225,37 @@ public class KoopaShell : MonoBehaviour
             m_MovementDirection.x * l_BounceSpeed,
             m_Rigidbody.linearVelocity.y,
             m_MovementDirection.z * l_BounceSpeed);
+    }
+
+    private void OnTriggerEnter(Collider other)
+    {
+        TryCollectCoin(other);
+    }
+
+    private bool TryCollectCoin(Collider other)
+    {
+        CoinItem l_Coin = other.GetComponentInParent<CoinItem>();
+        if (l_Coin == null || !l_Coin.CanPick())
+            return false;
+
+        l_Coin.Pick();
+        return true;
+    }
+
+    private void KeepMovingInCurrentDirection()
+    {
+        float l_HorizontalSpeed = m_TargetHorizontalSpeed;
+        if (m_MovingDuration >= m_MaxSpeedDuration)
+        {
+            l_HorizontalSpeed = new Vector2(
+                m_VelocityBeforeCollision.x,
+                m_VelocityBeforeCollision.z).magnitude;
+        }
+
+        m_Rigidbody.linearVelocity = new Vector3(
+            m_MovementDirection.x * l_HorizontalSpeed,
+            m_Rigidbody.linearVelocity.y,
+            m_MovementDirection.z * l_HorizontalSpeed);
     }
 
     private void KickAwayFrom(Vector3 playerPosition)

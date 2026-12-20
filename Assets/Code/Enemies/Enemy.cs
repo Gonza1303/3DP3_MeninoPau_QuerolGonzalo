@@ -91,30 +91,19 @@ public abstract class Enemy : MonoBehaviour, IRestartGameElement
     {
         m_CurrentState = TState.PATROL;
         m_CurrentPatrolId = GetClosestPatrolWaypoint();
-        if (m_CurrentPatrolId < 0)
-        {
-            SetIdleState();
-            m_NavMeshAgent.isStopped = true;
-            m_NavMeshAgent.ResetPath();
-            return;
-        }
-
         m_NavMeshAgent.isStopped = false;
         m_NavMeshAgent.destination = m_Waypoints[m_CurrentPatrolId].position;
     }
 
     protected int GetClosestPatrolWaypoint()
     {
-        int l_WaypointId = -1;
-        float l_MaxDistance = float.MaxValue;
+        int l_WaypointId = 0;
+        float l_MaxDistance = 0.0f;
 
         for (int i = 0; i < m_Waypoints.Count; i++)
         {
-            if (m_Waypoints[i] == null)
-                continue;
-
             float l_Distance = (transform.position - m_Waypoints[i].position).sqrMagnitude;
-            if (l_Distance < l_MaxDistance)
+            if (i == 0 || l_Distance < l_MaxDistance)
             {
                 l_MaxDistance = l_Distance;
                 l_WaypointId = i;
@@ -196,17 +185,8 @@ public abstract class Enemy : MonoBehaviour, IRestartGameElement
 
     protected void MoveToNextWaypoint()
     {
-        for (int i = 0; i < m_Waypoints.Count; i++)
-        {
-            m_CurrentPatrolId = (m_CurrentPatrolId + 1) % m_Waypoints.Count;
-            if (m_Waypoints[m_CurrentPatrolId] != null)
-            {
-                m_NavMeshAgent.destination = m_Waypoints[m_CurrentPatrolId].position;
-                return;
-            }
-        }
-
-        SetPatrolState();
+        m_CurrentPatrolId = (m_CurrentPatrolId + 1) % m_Waypoints.Count;
+        m_NavMeshAgent.destination = m_Waypoints[m_CurrentPatrolId].position;
     }
 
     protected virtual bool SeesPlayer()

@@ -19,12 +19,4 @@ public class KoopaEnemy : Enemy
 
         base.Kill();
     }
-
-    public override void RestartGame()
-    {
-        if (m_Shell != null)
-            m_Shell.RestartShell();
-
-        base.RestartGame();
-    }
 }

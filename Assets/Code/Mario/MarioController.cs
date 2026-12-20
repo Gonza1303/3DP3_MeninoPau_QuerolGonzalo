@@ -459,27 +459,11 @@ public class MarioController : MonoBehaviour, IRestartGameElement
             m_WallNormal.y = 0.0f;
             m_WallNormal.Normalize();
         }
-        if (hit.gameObject.CompareTag("Shell"))
-        {
-            KoopaShell l_Shell = hit.collider.GetComponentInParent<KoopaShell>();
-        
-            bool l_WasStomped = CanKillWithFeet(hit.point);
-            bool l_ShouldDamagePlayer = l_Shell.HandlePlayerContact(transform.position, l_WasStomped);
-
-            if (l_WasStomped)
-                JumpOverEnemy();
-            else if (l_ShouldDamagePlayer)
-            {
-                m_PlayerHealth.TakeDamage(1);
-                Vector3 l_PushDirection = transform.position - l_Shell.transform.position;
-                l_PushDirection.y = 0f;
-                Recoil(l_PushDirection);
-            }
-        }
-
+        KoopaShell l_Shell = hit.collider.GetComponentInParent<KoopaShell>();
+        if (l_Shell != null)
+            HandleShellContact(l_Shell, hit.point);
         else if (hit.gameObject.CompareTag("Bridge"))
             hit.rigidbody.AddForceAtPosition(-hit.normal*m_BridgeForce, hit.point);
-        
         else
         {
             Enemy l_Enemy = hit.collider.GetComponentInParent<Enemy>();
@@ -488,6 +472,25 @@ public class MarioController : MonoBehaviour, IRestartGameElement
                 l_Enemy.Kill();
                 JumpOverEnemy();
             }
+        }
+    }
+
+    public void HandleShellContact(KoopaShell shell, Vector3 contactPoint)
+    {
+        if (shell == null || m_PlayerHealth == null)
+            return;
+
+        bool l_WasStomped = CanKillWithFeet(contactPoint);
+        bool l_ShouldDamagePlayer = shell.HandlePlayerContact(transform.position, l_WasStomped);
+
+        if (l_WasStomped)
+            JumpOverEnemy();
+        else if (l_ShouldDamagePlayer)
+        {
+            m_PlayerHealth.TakeDamage(1);
+            Vector3 l_PushDirection = transform.position - shell.transform.position;
+            l_PushDirection.y = 0f;
+            Recoil(l_PushDirection);
         }
     }
 
