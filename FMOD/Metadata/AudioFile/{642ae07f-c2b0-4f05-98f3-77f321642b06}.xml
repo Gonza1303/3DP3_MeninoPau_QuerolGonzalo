@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.04.00">
+	<object class="AudioFile" id="{642ae07f-c2b0-4f05-98f3-77f321642b06}">
+		<property name="assetPath">
+			<value>SFX_Audicio/03_Mario_B/PT_094_Mario_B_Presa_04.wav</value>
+		</property>
+		<property name="frequencyInKHz">
+			<value>48</value>
+		</property>
+		<property name="channelCount">
+			<value>1</value>
+		</property>
+		<property name="length">
+			<value>0.71999999999999997</value>
+		</property>
+		<relationship name="masterAssetFolder">
+			<destination>{13d1eafa-06b9-4b28-a090-dd1ae97649a9}</destination>
+		</relationship>
+	</object>
+</objects>

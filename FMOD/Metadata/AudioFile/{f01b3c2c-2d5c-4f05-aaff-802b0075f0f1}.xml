@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.04.00">
+	<object class="AudioFile" id="{f01b3c2c-2d5c-4f05-aaff-802b0075f0f1}">
+		<property name="assetPath">
+			<value>SFX_Audicio/06_Preses_D/PT_160_Preses_D_Presa_24.wav</value>
+		</property>
+		<property name="frequencyInKHz">
+			<value>48</value>
+		</property>
+		<property name="channelCount">
+			<value>1</value>
+		</property>
+		<property name="length">
+			<value>1.78</value>
+		</property>
+		<relationship name="masterAssetFolder">
+			<destination>{13d1eafa-06b9-4b28-a090-dd1ae97649a9}</destination>
+		</relationship>
+	</object>
+</objects>

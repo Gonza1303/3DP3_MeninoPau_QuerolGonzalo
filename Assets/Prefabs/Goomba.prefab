@@ -169,6 +169,7 @@ GameObject:
   - component: {fileID: 4062971632745611286}
   - component: {fileID: 2592894003443146338}
   - component: {fileID: 1418353862059190529}
+  - component: {fileID: 910000000000000002}
   m_Layer: 0
   m_Name: Goomba
   m_TagString: Goomba
@@ -321,6 +322,39 @@ CapsuleCollider:
   m_Height: 1.59
   m_Direction: 1
   m_Center: {x: 0, y: 0.76, z: 0}
+--- !u!114 &910000000000000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6555895064410073962}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 519bc85e474b898418f350ca874b16aa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GoombaSFX
+  m_Roar:
+    Guid:
+      Data1: -2097807280
+      Data2: 1160357529
+      Data3: 1622531516
+      Data4: -194250132
+    Path: event:/SFX/Goomba/Roar
+  m_Meow:
+    Guid:
+      Data1: 207807365
+      Data2: 1094459957
+      Data3: 388791948
+      Data4: -1358259024
+    Path: event:/SFX/Goomba/Meow
+  m_KillMario:
+    Guid:
+      Data1: -969530692
+      Data2: 1081696626
+      Data3: 188725431
+      Data4: -760371931
+    Path: event:/SFX/Goomba/KillMario
 --- !u!1 &7845445998685132153
 GameObject:
   m_ObjectHideFlags: 0

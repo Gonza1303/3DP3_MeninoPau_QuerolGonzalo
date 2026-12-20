@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.04.00">
+	<object class="AudioFile" id="{2af0e95c-00ac-4769-aa63-79b057c1a54a}">
+		<property name="assetPath">
+			<value>SG_Menu_Inici.wav</value>
+		</property>
+		<property name="isStreaming">
+			<value>true</value>
+		</property>
+		<property name="frequencyInKHz">
+			<value>48</value>
+		</property>
+		<property name="channelCount">
+			<value>1</value>
+		</property>
+		<property name="length">
+			<value>11.895</value>
+		</property>
+		<relationship name="masterAssetFolder">
+			<destination>{13d1eafa-06b9-4b28-a090-dd1ae97649a9}</destination>
+		</relationship>
+	</object>
+</objects>

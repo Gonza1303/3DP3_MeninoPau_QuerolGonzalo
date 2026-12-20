@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.04.00">
+	<object class="AudioFile" id="{07c47b90-6ddf-4dce-9ae2-da2fe6825a23}">
+		<property name="assetPath">
+			<value>SFX_Audicio/02_Mario_A/PT_080_Mario_A_Presa_76.wav</value>
+		</property>
+		<property name="frequencyInKHz">
+			<value>48</value>
+		</property>
+		<property name="channelCount">
+			<value>1</value>
+		</property>
+		<property name="length">
+			<value>1.4916666666666667</value>
+		</property>
+		<relationship name="masterAssetFolder">
+			<destination>{13d1eafa-06b9-4b28-a090-dd1ae97649a9}</destination>
+		</relationship>
+	</object>
+</objects>

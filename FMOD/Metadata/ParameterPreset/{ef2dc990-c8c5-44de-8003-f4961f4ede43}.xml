@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.04.00">
+	<object class="ParameterPreset" id="{ef2dc990-c8c5-44de-8003-f4961f4ede43}">
+		<property name="name">
+			<value>GoombaId</value>
+		</property>
+		<relationship name="folder">
+			<destination>{9003a9f2-34cf-4a56-bd48-f91767ca771e}</destination>
+		</relationship>
+		<relationship name="parameter">
+			<destination>{ffe9f9f4-3a68-47c5-a248-6f2d9feadbc1}</destination>
+		</relationship>
+	</object>
+	<object class="GameParameter" id="{ffe9f9f4-3a68-47c5-a248-6f2d9feadbc1}">
+		<property name="parameterType">
+			<value>2</value>
+		</property>
+		<property name="maximum">
+			<value>3</value>
+		</property>
+		<property name="enumerationLabels">
+			<value>Cat</value>
+			<value>Cow</value>
+			<value>Value C</value>
+		</property>
+		<property name="initialValue">
+			<value>0</value>
+		</property>
+	</object>
+</objects>

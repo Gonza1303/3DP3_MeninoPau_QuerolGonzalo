@@ -200,6 +200,7 @@ GameObject:
   - component: {fileID: 4159686246796519921}
   - component: {fileID: 8244176618437248291}
   - component: {fileID: 2287452254291981907}
+  - component: {fileID: 910000000000000003}
   m_Layer: 0
   m_Name: Koopa
   m_TagString: Untagged
@@ -353,6 +354,55 @@ CapsuleCollider:
   m_Height: 2
   m_Direction: 1
   m_Center: {x: 0, y: 0.85, z: 0}
+--- !u!114 &910000000000000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5449222112702262234}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eb0c6b017f1fbe74987ac9e27d3c8d59, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KoopaSFX
+  m_Idle:
+    Guid:
+      Data1: -1134298478
+      Data2: 1251886523
+      Data3: 1204416413
+      Data4: 1940826423
+    Path: event:/SFX/Koopa/Idle
+  m_IdleInterval: 12
+  m_IdleDistance: 10
+  m_ReceiveHit:
+    Guid:
+      Data1: 1849187012
+      Data2: 1200895162
+      Data3: 2109071034
+      Data4: -598042666
+    Path: event:/SFX/Koopa/KillMario
+  m_Death:
+    Guid:
+      Data1: 1461544373
+      Data2: 1334466736
+      Data3: -339083900
+      Data4: -219366903
+    Path: event:/SFX/Koopa/Death
+  m_HitMario:
+    Guid:
+      Data1: 1063434174
+      Data2: 1116230007
+      Data3: 1442404242
+      Data4: -1254489123
+    Path: event:/SFX/Koopa/HitMario
+  m_KillMario:
+    Guid:
+      Data1: 1849187012
+      Data2: 1200895162
+      Data3: 2109071034
+      Data4: -598042666
+    Path: event:/SFX/Koopa/KillMario
 --- !u!1 &7918334565190143505
 GameObject:
   m_ObjectHideFlags: 0

@@ -1,11 +1,18 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
+using UnityEngine.SceneManagement;
 
 [DefaultExecutionOrder(-100)]
 public class MarioController : MonoBehaviour, IRestartGameElement
 {
+    public event Action<int> OnJumped;
+    public event Action OnWallJumped;
+    public event Action OnEnemyBounce;
+    public event Action<int> OnPunched;
+
     Vector3 m_StartPosition;
     Quaternion m_StartRotation;
     CharacterController m_CharacterController;
@@ -89,6 +96,14 @@ public class MarioController : MonoBehaviour, IRestartGameElement
     [SerializeField] private float m_ShellPickupRange = 1.5f;
     private KoopaShell m_HeldShell;
 
+    [Header("Checkpoint Positions")]
+    public List<Transform> m_Checkpoints = new List<Transform>();
+    public List<GameObject> m_CheckpointDoors = new List<GameObject>();
+    [SerializeField] private AudioClip m_CheckPointSFX;
+    private int m_CurrentCheckpointIndex = -1;
+    private static string s_CheckpointScene;
+    private static int s_CheckpointIndex = -1;
+
     [Header("Input")] public Key m_RightKeyControl = Key.D;
     public Key m_LeftKeyControl = Key.A;
     public Key m_ForwardKeyControl = Key.W;
@@ -131,6 +146,7 @@ public class MarioController : MonoBehaviour, IRestartGameElement
 
         GameController.GetGameController().AddRestartGameElement(this);
         m_PlayerHealth = PlayerHealthManager.Instance;
+        RestoreCheckpoint();
     }
 
     void Update()
@@ -216,6 +232,7 @@ public class MarioController : MonoBehaviour, IRestartGameElement
             if (m_WallJump)
             {
                 m_WallJumpVelocity = m_WallNormal * m_WallJumpForce;
+                OnWallJumped?.Invoke();
                 SetWallJumpTime();
                 m_WallJump = false;
                 m_CanMove = false;
@@ -228,6 +245,7 @@ public class MarioController : MonoBehaviour, IRestartGameElement
                 m_JumpId = -1;
                 m_Animator.SetTrigger("Jump");
                 m_Animator.SetInteger("JumpId", m_LongJumpId);
+                OnJumped?.Invoke(m_LongJumpId);
             }
             else
             {
@@ -405,6 +423,7 @@ public class MarioController : MonoBehaviour, IRestartGameElement
 
         m_Animator.SetInteger("JumpId", m_JumpId);
         m_Animator.SetTrigger("Jump");
+        OnJumped?.Invoke(m_JumpId);
     }
 
     public void SetIsJumping(bool IsJumping)
@@ -449,6 +468,7 @@ public class MarioController : MonoBehaviour, IRestartGameElement
             m_PunchId = 0;
         m_Animator.SetInteger("PunchId", m_PunchId);
         m_Animator.SetTrigger("Punch");
+        OnPunched?.Invoke(m_PunchId);
     }
     
     void OnControllerColliderHit(ControllerColliderHit hit)
@@ -504,6 +524,7 @@ public class MarioController : MonoBehaviour, IRestartGameElement
 
     void JumpOverEnemy()
     {
+        OnEnemyBounce?.Invoke();
         m_VerticalSpeed = m_KillEnemyJumpSpeed;
         SetIsFalling(false);
         SetIsJumping(true);
@@ -534,9 +555,12 @@ public class MarioController : MonoBehaviour, IRestartGameElement
             if (l_LifeItem.CanPick())
                 l_LifeItem.Pick();
         }
-        /*
+
         else if (other.CompareTag("Checkpoint"))
         {
+            if (m_Checkpoints == null)
+                return;
+
             for (int i = 0; i < m_Checkpoints.Count; ++i)
             {
                 Transform l_Checkpoint = m_Checkpoints[i];
@@ -551,8 +575,16 @@ public class MarioController : MonoBehaviour, IRestartGameElement
                     if (i > m_CurrentCheckpointIndex)
                     {
                         m_CurrentCheckpointIndex = i;
-                        m_CheckpointDoors[i].SetActive(true);
-                        SFXManager.Instance.PlaySFXClip(m_CheckPointSFX, transform, 1.0f);
+                        s_CheckpointScene = SceneManager.GetActiveScene().name;
+                        s_CheckpointIndex = i;
+
+                        if (m_CheckpointDoors != null &&
+                            i < m_CheckpointDoors.Count &&
+                            m_CheckpointDoors[i] != null)
+                            m_CheckpointDoors[i].SetActive(true);
+/*
+                        if (m_CheckPointSFX != null && SFXManager.Instance != null)
+                            SFXManager.Instance.PlaySFXClip(m_CheckPointSFX, transform, 1.0f);*/
                     }
 
                     break;
@@ -560,7 +592,7 @@ public class MarioController : MonoBehaviour, IRestartGameElement
             }
 
         }
-        
+        /*
         else if (other.CompareTag("Finish"))
         {
             WinImage.SetActive(true);
@@ -578,8 +610,9 @@ public class MarioController : MonoBehaviour, IRestartGameElement
 
         else if (other.GetComponentInParent<Enemy>() != null)
         {
-            m_PlayerHealth.TakeDamage(1);
             Enemy l_Enemy = other.GetComponentInParent<Enemy>();
+            l_Enemy.NotifyPlayerHit(m_PlayerHealth.CurrentHealth <= 1);
+            m_PlayerHealth.TakeDamage(1);
             Vector3 l_PushDir = transform.position - other.transform.position;
             l_PushDir.y = 0.0f;
             l_PushDir.Normalize();
@@ -619,7 +652,12 @@ public class MarioController : MonoBehaviour, IRestartGameElement
         if (l_ClosestShell != null)
         {
             if (l_ClosestShell.TryPickUp(m_ShellHoldPoint))
+            {
                 m_HeldShell = l_ClosestShell;
+                KoopaShellSFX l_ShellSFX = l_ClosestShell.GetComponent<KoopaShellSFX>();
+                if (l_ShellSFX != null)
+                    l_ShellSFX.PlayShellGrabbed();
+            }
         }
     }
 
@@ -709,9 +747,67 @@ public class MarioController : MonoBehaviour, IRestartGameElement
     public void RestartGame()
     {
         m_HeldShell = null;
+        Transform l_Checkpoint = GetCurrentCheckpoint();
+        Vector3 l_RespawnPosition = l_Checkpoint != null
+            ? l_Checkpoint.position
+            : m_StartPosition;
+        Quaternion l_RespawnRotation = l_Checkpoint != null
+            ? l_Checkpoint.rotation
+            : m_StartRotation;
+
         m_CharacterController.enabled = false;
-        transform.position = m_StartPosition;
-        transform.rotation = m_StartRotation;
+        transform.SetPositionAndRotation(l_RespawnPosition, l_RespawnRotation);
         m_CharacterController.enabled = true;
+        m_HorizontalVelocity = Vector3.zero;
+        m_VerticalSpeed = 0f;
+        m_LastPlayerPosition = l_RespawnPosition;
+    }
+
+    private void RestoreCheckpoint()
+    {
+        string l_ActiveScene = SceneManager.GetActiveScene().name;
+        if (s_CheckpointScene != l_ActiveScene)
+        {
+            s_CheckpointScene = l_ActiveScene;
+            s_CheckpointIndex = -1;
+        }
+
+        if (s_CheckpointIndex < 0 ||
+            m_Checkpoints == null ||
+            s_CheckpointIndex >= m_Checkpoints.Count ||
+            m_Checkpoints[s_CheckpointIndex] == null)
+            return;
+
+        m_CurrentCheckpointIndex = s_CheckpointIndex;
+        Transform l_Checkpoint = m_Checkpoints[m_CurrentCheckpointIndex];
+        m_CharacterController.enabled = false;
+        transform.SetPositionAndRotation(l_Checkpoint.position, l_Checkpoint.rotation);
+        m_CharacterController.enabled = true;
+        m_LastPlayerPosition = l_Checkpoint.position;
+
+        if (m_CheckpointDoors == null)
+            return;
+
+        for (int i = 0; i <= m_CurrentCheckpointIndex && i < m_CheckpointDoors.Count; i++)
+        {
+            if (m_CheckpointDoors[i] != null)
+                m_CheckpointDoors[i].SetActive(true);
+        }
+    }
+
+    public static void ClearCheckpointProgress()
+    {
+        s_CheckpointScene = null;
+        s_CheckpointIndex = -1;
+    }
+
+    private Transform GetCurrentCheckpoint()
+    {
+        if (m_Checkpoints == null ||
+            m_CurrentCheckpointIndex < 0 ||
+            m_CurrentCheckpointIndex >= m_Checkpoints.Count)
+            return null;
+
+        return m_Checkpoints[m_CurrentCheckpointIndex];
     }
 }

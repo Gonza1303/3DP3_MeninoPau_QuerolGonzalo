@@ -298,6 +298,7 @@ GameObject:
   - component: {fileID: 3689220787173003298}
   - component: {fileID: 5871328082452138212}
   - component: {fileID: 296072574860041299}
+  - component: {fileID: 910000000000000001}
   m_Layer: 3
   m_Name: Mario
   m_TagString: Player
@@ -394,6 +395,12 @@ MonoBehaviour:
   m_KillEnemyJumpSpeed: 8
   m_RecoilForce: 6
   m_RecoilVerticalSpeed: 3
+  m_ShellInteractionKeyControl: 19
+  m_ShellHoldPoint: {fileID: 0}
+  m_ShellPickupRange: 1.5
+  m_Checkpoints: []
+  m_CheckpointDoors: []
+  m_CheckPointSFX: {fileID: 0}
   m_RightKeyControl: 18
   m_LeftKeyControl: 15
   m_ForwardKeyControl: 37
@@ -432,6 +439,92 @@ CharacterController:
   m_SkinWidth: 0.08
   m_MinMoveDistance: 0.001
   m_Center: {x: 0, y: 0.8, z: 0}
+--- !u!114 &910000000000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4846952374392759578}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 62aa1c74593eea343a4265a0005b31d5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MarioSFX
+  m_Footsteps:
+    Guid:
+      Data1: 0
+      Data2: 0
+      Data3: 0
+      Data4: 0
+    Path: 
+  m_Run:
+    Guid:
+      Data1: 388199509
+      Data2: 1162054884
+      Data3: -1340523113
+      Data4: -620261601
+    Path: event:/SFX/Mario/Run
+  m_Jump:
+    Guid:
+      Data1: -470628519
+      Data2: 1201006294
+      Data3: -1910933343
+      Data4: 1381444584
+    Path: event:/SFX/Mario/Jump
+  m_BigJump:
+    Guid:
+      Data1: 1339393569
+      Data2: 1280341950
+      Data3: -580345188
+      Data4: -2068421601
+    Path: event:/SFX/Mario/BigJump
+  m_RunCooldown: 5
+  m_Punch:
+    Guid:
+      Data1: -1281546787
+      Data2: 1323732728
+      Data3: -976849746
+      Data4: -784888600
+    Path: event:/SFX/Mario/Punch
+  m_Effort:
+    Guid:
+      Data1: 967688048
+      Data2: 1178802157
+      Data3: -1474629980
+      Data4: -1384407203
+    Path: event:/SFX/Mario/Effort
+  m_Scream:
+    Guid:
+      Data1: -1816502294
+      Data2: 1085139211
+      Data3: 1330334848
+      Data4: -1744417783
+    Path: event:/SFX/Mario/Scream
+  m_LevelStart:
+    Guid:
+      Data1: -155080022
+      Data2: 1209030808
+      Data3: -320670073
+      Data4: -314903805
+    Path: event:/SFX/Mario/LevelStart
+  m_Idle:
+    Guid:
+      Data1: 345350457
+      Data2: 1084871076
+      Data3: -1856233564
+      Data4: 1273818355
+    Path: event:/SFX/Mario/Idle
+  m_CameraSFX:
+    Guid:
+      Data1: -966320140
+      Data2: 1305009441
+      Data3: 467854254
+      Data4: -730840072
+    Path: event:/SFX/Mario/Camera
+  m_IdleInterval: 15
+  m_CameraCooldown: 3
+  m_CameraTurnThreshold: 1
 --- !u!1 &8676673459230985670
 GameObject:
   m_ObjectHideFlags: 0

@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 6822581812634800725}
   - component: {fileID: 1831284017829911646}
   - component: {fileID: 4534964648076976675}
+  - component: {fileID: 910000000000000004}
   m_Layer: 0
   m_Name: Shell
   m_TagString: Shell
@@ -27,14 +28,14 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2004416931862240743}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.000000057601163, y: 0.7071067, z: -0.000000057601156, w: 0.7071068}
+  m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
   m_LocalPosition: {x: -0.42, y: 1.28, z: 3.14}
   m_LocalScale: {x: 0.73, y: 0.9588962, z: 0.73827}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1000588063280885501}
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 90, z: 0}
 --- !u!136 &6822581812634800725
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -106,6 +107,25 @@ MonoBehaviour:
   m_StopSpeed: 0.15
   m_PlayerHitCooldown: 0.75
   m_CarryOffset: {x: 0, y: 0, z: 0.8}
+--- !u!114 &910000000000000004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2004416931862240743}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1bf8eaf46d2a248469029162b8e800cc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KoopaShellSFX
+  m_ShellGrabbed:
+    Guid:
+      Data1: 1117948114
+      Data2: 1249079428
+      Data3: 2034417293
+      Data4: 567176803
+    Path: event:/SFX/Koopa/ShellGrabbed
 --- !u!1001 &749977945130862870
 PrefabInstance:
   m_ObjectHideFlags: 0

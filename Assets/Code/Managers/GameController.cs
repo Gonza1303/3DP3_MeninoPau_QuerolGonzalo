@@ -180,8 +180,13 @@ public class GameController : MonoBehaviour
             if (l_WasGameOver && l_PlayerHealthManager.m_Lifes > 0)
                 l_PlayerHealthManager.RestartHealth();
             else
+            {
                 l_PlayerHealthManager.ResetRun();
+                MarioController.ClearCheckpointProgress();
+            }
         }
+        else
+            MarioController.ClearCheckpointProgress();
 
         Fade l_Fade = m_Fade;
         if (l_Fade == null)

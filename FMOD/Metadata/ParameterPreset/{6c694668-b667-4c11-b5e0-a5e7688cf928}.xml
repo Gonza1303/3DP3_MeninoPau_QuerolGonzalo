@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.04.00">
+	<object class="ParameterPreset" id="{6c694668-b667-4c11-b5e0-a5e7688cf928}">
+		<property name="name">
+			<value>PunchId</value>
+		</property>
+		<relationship name="folder">
+			<destination>{9003a9f2-34cf-4a56-bd48-f91767ca771e}</destination>
+		</relationship>
+		<relationship name="parameter">
+			<destination>{4857f5a6-6052-4418-8d3f-2cd7d446ef7e}</destination>
+		</relationship>
+	</object>
+	<object class="GameParameter" id="{4857f5a6-6052-4418-8d3f-2cd7d446ef7e}">
+		<property name="parameterType">
+			<value>1</value>
+		</property>
+		<property name="maximum">
+			<value>3</value>
+		</property>
+		<property name="isGlobal">
+			<value>true</value>
+		</property>
+		<property name="initialValue">
+			<value>0</value>
+		</property>
+		<property name="isExposedRecursively">
+			<value>false</value>
+		</property>
+	</object>
+</objects>

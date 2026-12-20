@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.04.00">
+	<object class="MixerGroup" id="{1dfedbac-89fc-4568-89e3-0d877ba44a73}">
+		<property name="name">
+			<value>Footsteps</value>
+		</property>
+		<relationship name="effectChain">
+			<destination>{3adf2fe9-544c-412f-a4f2-ac5c9931fc8b}</destination>
+		</relationship>
+		<relationship name="panner">
+			<destination>{f3274358-661b-451c-9aaa-cc219e0f6abe}</destination>
+		</relationship>
+		<relationship name="output">
+			<destination>{ff8445af-6f4d-462f-8d5c-c17b0f67dd87}</destination>
+		</relationship>
+	</object>
+	<object class="MixerBusEffectChain" id="{3adf2fe9-544c-412f-a4f2-ac5c9931fc8b}">
+		<relationship name="effects">
+			<destination>{cda447bd-3956-431d-93f6-4fa00debba03}</destination>
+		</relationship>
+	</object>
+	<object class="MixerBusPanner" id="{f3274358-661b-451c-9aaa-cc219e0f6abe}" />
+	<object class="MixerBusFader" id="{cda447bd-3956-431d-93f6-4fa00debba03}" />
+</objects>

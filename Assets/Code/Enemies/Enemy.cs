@@ -1,9 +1,17 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
 public abstract class Enemy : MonoBehaviour, IRestartGameElement
 {
+    public event Action OnPatrolStarted;
+    public event Action OnAlerted;
+    public event Action OnReceivedHit;
+    public event Action OnDied;
+    public event Action OnHitMario;
+    public event Action OnKilledMario;
+
     private enum TState
     {
         IDLE = 0,
@@ -93,7 +101,10 @@ public abstract class Enemy : MonoBehaviour, IRestartGameElement
 
     protected virtual void SetPatrolState()
     {
+        bool l_WasPatrolling = m_CurrentState == TState.PATROL;
         m_CurrentState = TState.PATROL;
+        if (!l_WasPatrolling)
+            OnPatrolStarted?.Invoke();
         m_CurrentPatrolId = GetClosestPatrolWaypoint();
         m_NavMeshAgent.isStopped = false;
         m_NavMeshAgent.destination = m_Waypoints[m_CurrentPatrolId].position;
@@ -119,8 +130,11 @@ public abstract class Enemy : MonoBehaviour, IRestartGameElement
 
     protected virtual void SetChaseState()
     {
+        bool l_WasChasing = m_CurrentState == TState.CHASE;
         m_CurrentState = TState.CHASE;
         m_NavMeshAgent.isStopped = false;
+        if (!l_WasChasing)
+            OnAlerted?.Invoke();
     }
 
     public virtual void SetHitState(Vector3 hitDirection)
@@ -131,6 +145,7 @@ public abstract class Enemy : MonoBehaviour, IRestartGameElement
         m_PreviousState = m_CurrentState;
         m_CurrentState = TState.HIT;
         m_HitTimer = m_HitDuration;
+        OnReceivedHit?.Invoke();
 
         hitDirection.y = 0.0f;
         m_RecoilVelocity = hitDirection.normalized * m_RecoilForce;
@@ -141,11 +156,23 @@ public abstract class Enemy : MonoBehaviour, IRestartGameElement
 
     public virtual void Kill()
     {
+        if (m_CurrentState == TState.DIE)
+            return;
+
         m_CurrentState = TState.DIE;
+        OnDied?.Invoke();
         m_NavMeshAgent.isStopped = true;
         m_NavMeshAgent.velocity = Vector3.zero;
         m_NavMeshAgent.ResetPath();
         gameObject.SetActive(false);
+    }
+
+    public void NotifyPlayerHit(bool playerDies)
+    {
+        if (playerDies)
+            OnKilledMario?.Invoke();
+        else
+            OnHitMario?.Invoke();
     }
 
     public virtual void RestartGame()
