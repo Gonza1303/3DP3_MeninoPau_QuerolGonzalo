@@ -346,36 +346,30 @@ public class MarioController : MonoBehaviour, IRestartGameElement
                            Mouse.current.delta.ReadValue().sqrMagnitude >
                            m_IdleMouseDeltaThreshold * m_IdleMouseDeltaThreshold;
 
-        if (playerMoved)
+        bool l_AnyAction = playerMoved || cameraMoved || m_IsPunching || m_IsJumping;
+
+        if (l_AnyAction)
         {
             m_CameraStillTimer = 0f;
             m_PlayerStillTimer = 0f;
             m_CameraResetForIdle = false;
+
             if (m_CameraController != null)
-            {
                 m_CameraController.CancelIdleWaypointTransition();
-            }
+
             if (m_IsIdle && m_HasSpecialIdleTrigger)
-            {
                 m_Animator.ResetTrigger(m_SpecialIdleTrigger);
-            }
+
             m_IsIdle = false;
         }
         else if (!m_CameraResetForIdle)
         {
-            if (cameraMoved)
+            m_CameraStillTimer += Time.deltaTime;
+            if (m_CameraStillTimer >= m_CameraResetTimeout)
             {
-                m_CameraStillTimer = 0f;
-            }
-            else
-            {
-                m_CameraStillTimer += Time.deltaTime;
-                if (m_CameraStillTimer >= m_CameraResetTimeout)
+                if (m_CameraController != null && m_CameraController.TryMoveToIdleWaypoint())
                 {
-                    if (m_CameraController != null && m_CameraController.TryMoveToIdleWaypoint())
-                    {
-                        m_CameraResetForIdle = true;
-                    }
+                    m_CameraResetForIdle = true;
                 }
             }
         }

@@ -4,7 +4,7 @@ using UnityEngine.InputSystem.Controls;
 
 public class CameraController : MonoBehaviour
 {
-    public float m_YawSpeed = 180.0f;
+    public float m_YawSpeed = 180.0f;   
     public float m_PitchSpeed = 90.0f;
     public float m_MaxPitch = 80.0f;
     public float m_MinPitch = -80.0f;
@@ -26,20 +26,35 @@ public class CameraController : MonoBehaviour
     private float m_IdleTargetPitch;
     private float m_IdleTransitionDistance;
 
+    [SerializeField] private float m_CancelMouseThreshold = 0.1f;
+    private float m_IdleStartDistance;
+    private float m_IdleTargetDistance;
+
     public bool TryMoveToIdleWaypoint()
     {
-        if (m_IdleWaypoint == null)
+        if (m_IdleWaypoint == null || m_LookAt == null)
             return false;
 
-        Vector3 l_Direction = (m_IdleWaypoint.position - m_LookAt.position).normalized;
+        Vector3 l_Offset = m_IdleWaypoint.position - m_LookAt.position;
+        Vector3 l_Direction = l_Offset.normalized;
+
         m_IdleStartYaw = m_Yaw;
         m_IdleStartPitch = m_Pitch;
         m_IdleTargetYaw = Mathf.Atan2(l_Direction.z, l_Direction.x) * Mathf.Rad2Deg;
-        m_IdleTargetPitch = Mathf.Asin(Mathf.Clamp(l_Direction.y, -1.0f, 1.0f)) * Mathf.Rad2Deg;
-        m_IdleTransitionDistance = Mathf.Clamp(
+        m_IdleTargetPitch = Mathf.Clamp(
+            Mathf.Asin(Mathf.Clamp(l_Direction.y, -1.0f, 1.0f)) * Mathf.Rad2Deg,
+            m_MinPitch,
+            m_MaxPitch
+        );
+
+        m_IdleStartDistance = Mathf.Clamp(
             Vector3.Distance(m_LookAt.position, transform.position),
             m_MinDistance,
-            m_MaxDistance);
+            m_MaxDistance
+        );
+        m_IdleTargetDistance = Mathf.Clamp(l_Offset.magnitude, m_MinDistance, m_MaxDistance);
+        m_IdleTransitionDistance = m_IdleStartDistance;
+
         m_IdleTransitionElapsed = 0f;
         m_IsTransitioningToIdleWaypoint = true;
 
@@ -63,28 +78,42 @@ public class CameraController : MonoBehaviour
 
     void LateUpdate()
     {
+        if (m_LookAt == null)
+            return;
+
+        Vector2 l_MouseDelta = Mouse.current != null ? Mouse.current.delta.ReadValue() : Vector2.zero;
+
         if (m_IsTransitioningToIdleWaypoint)
         {
-            m_IdleTransitionElapsed += Time.deltaTime;
-            float l_Progress = m_IdleTransitionDuration <= 0f
-                ? 1f
-                : Mathf.Clamp01(m_IdleTransitionElapsed / m_IdleTransitionDuration);
-            float l_SmoothProgress = Mathf.SmoothStep(0f, 1f, l_Progress);
-            m_Yaw = Mathf.LerpAngle(m_IdleStartYaw, m_IdleTargetYaw, l_SmoothProgress);
-            m_Pitch = Mathf.Lerp(m_IdleStartPitch, m_IdleTargetPitch, l_SmoothProgress);
-
-            if (l_Progress >= 1f)
+            if (l_MouseDelta.sqrMagnitude > m_CancelMouseThreshold * m_CancelMouseThreshold)
             {
                 m_IsTransitioningToIdleWaypoint = false;
             }
+            else
+            {
+                m_IdleTransitionElapsed += Time.deltaTime;
+                float l_Progress = m_IdleTransitionDuration <= 0f
+                    ? 1f
+                    : Mathf.Clamp01(m_IdleTransitionElapsed / m_IdleTransitionDuration);
+                float l_SmoothProgress = Mathf.SmoothStep(0f, 1f, l_Progress);
+
+                m_Yaw = Mathf.LerpAngle(m_IdleStartYaw, m_IdleTargetYaw, l_SmoothProgress);
+                m_Pitch = Mathf.Lerp(m_IdleStartPitch, m_IdleTargetPitch, l_SmoothProgress);
+                m_IdleTransitionDistance = Mathf.Lerp(m_IdleStartDistance, m_IdleTargetDistance, l_SmoothProgress);
+
+                if (l_Progress >= 1f)
+                {
+                    m_IsTransitioningToIdleWaypoint = false;
+                }
+            }
         }
-        else
+
+        if (!m_IsTransitioningToIdleWaypoint)
         {
-            DeltaControl l_DeltaMouse = Mouse.current.delta;
-            m_Yaw = m_Yaw - l_DeltaMouse.x.value * m_YawSpeed * Time.deltaTime;
-            m_Pitch = m_Pitch + l_DeltaMouse.y.value * m_PitchSpeed * Time.deltaTime;
+            m_Yaw -= l_MouseDelta.x * m_YawSpeed * Time.deltaTime;
+            m_Pitch += l_MouseDelta.y * m_PitchSpeed * Time.deltaTime;
         }
-        
+
         m_Pitch = Mathf.Clamp(m_Pitch, m_MinPitch, m_MaxPitch);
         
         float l_YawRadians = m_Yaw * Mathf.Deg2Rad;
