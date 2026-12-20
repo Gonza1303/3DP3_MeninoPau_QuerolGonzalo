@@ -13,6 +13,7 @@ TagManager:
   - Bridge
   - Coin
   - PunchHitbox
+  - Koopa
   layers:
   - Default
   - TransparentFX
@@ -23,29 +24,29 @@ TagManager:
   - Hitbox
   - Enemy
   - Waypoint
-  -
-  -
-  -
-  -
-  -
-  -
-  -
-  -
-  -
-  -
-  -
-  -
-  -
-  -
-  -
-  -
-  -
-  -
-  -
-  -
-  -
-  -
-  -
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
   m_SortingLayers:
   - name: Default
     uniqueID: 0
