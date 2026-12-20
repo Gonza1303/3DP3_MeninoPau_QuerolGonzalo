@@ -16,6 +16,7 @@ public abstract class Enemy : MonoBehaviour, IRestartGameElement
     protected NavMeshAgent m_NavMeshAgent;
     private TState m_CurrentState = TState.IDLE;
     private TState m_PreviousState;
+    Animator m_Animator;
 
     [Header("Patrol")]
     public List<Transform> m_Waypoints;
@@ -50,6 +51,7 @@ public abstract class Enemy : MonoBehaviour, IRestartGameElement
     protected virtual void Awake()
     {
         m_NavMeshAgent = GetComponent<NavMeshAgent>();
+        m_Animator = GetComponent<Animator>();
         m_StartPosition = transform.position;
         m_StartRotation = transform.rotation;
     }
@@ -68,9 +70,11 @@ public abstract class Enemy : MonoBehaviour, IRestartGameElement
                 UpdateIdleState();
                 break;
             case TState.PATROL:
+                m_Animator.SetBool("Alert", false);
                 UpdatePatrolState();
                 break;
             case TState.CHASE:
+                m_Animator.SetBool("Alert", true);  
                 UpdateChaseState();
                 break;
             case TState.HIT:
