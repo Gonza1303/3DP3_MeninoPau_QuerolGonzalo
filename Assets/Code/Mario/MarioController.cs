@@ -483,7 +483,7 @@ public class MarioController : MonoBehaviour, IRestartGameElement
     {
         if (other.CompareTag("DeadZone"))
         {
-            //Kill(true);
+            m_PlayerHealth.Kill();
         }
 
         if (other.CompareTag(("Elevator")))

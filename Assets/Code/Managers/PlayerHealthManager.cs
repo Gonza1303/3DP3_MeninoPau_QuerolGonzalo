@@ -53,6 +53,24 @@ public class PlayerHealthManager : MonoBehaviour, IRestartGameElement
         if (m_CurrentHealth > 0)
             return;
 
+        HandleDeath();
+    }
+
+    public void Kill()
+    {
+        if (m_IsDead)
+            return;
+
+        m_CurrentHealth = 0;
+        OnHealthUpdated?.Invoke(m_CurrentHealth);
+        HandleDeath();
+    }
+
+    private void HandleDeath()
+    {
+        if (m_IsDead)
+            return;
+
         m_IsDead = true;
         m_Lifes = Mathf.Max(0, m_Lifes - 1);
         OnLifesUpdated?.Invoke(m_Lifes);
