@@ -83,6 +83,12 @@ public class MarioController : MonoBehaviour, IRestartGameElement
     public float m_RecoilForce = 6.0f;
     public float m_RecoilVerticalSpeed = 3.0f;
 
+    [Header("Koopa Shell")]
+    [SerializeField] private Key m_ShellInteractionKeyControl = Key.E;
+    [SerializeField] private Transform m_ShellHoldPoint;
+    [SerializeField] private float m_ShellPickupRange = 1.5f;
+    private KoopaShell m_HeldShell;
+
     [Header("Input")] public Key m_RightKeyControl = Key.D;
     public Key m_LeftKeyControl = Key.A;
     public Key m_ForwardKeyControl = Key.W;
@@ -145,6 +151,11 @@ public class MarioController : MonoBehaviour, IRestartGameElement
             Cursor.lockState = Cursor.lockState != CursorLockMode.Locked ? CursorLockMode.Locked : CursorLockMode.None;
         }
 
+        if (Keyboard.current[m_ShellInteractionKeyControl].wasPressedThisFrame)
+        {
+            HandleShellInteraction();
+        }
+        
         Vector3 l_Right = m_Camera.transform.right;
         Vector3 l_Forward = m_Camera.transform.forward;
         l_Right.y = 0.0f;
@@ -448,8 +459,25 @@ public class MarioController : MonoBehaviour, IRestartGameElement
             m_WallNormal.y = 0.0f;
             m_WallNormal.Normalize();
         }
+        if (hit.gameObject.CompareTag("Shell"))
+        {
+            KoopaShell l_Shell = hit.collider.GetComponentInParent<KoopaShell>();
         
-        if(hit.collider.CompareTag("Bridge"))
+            bool l_WasStomped = CanKillWithFeet(hit.point);
+            bool l_ShouldDamagePlayer = l_Shell.HandlePlayerContact(transform.position, l_WasStomped);
+
+            if (l_WasStomped)
+                JumpOverEnemy();
+            else if (l_ShouldDamagePlayer)
+            {
+                m_PlayerHealth.TakeDamage(1);
+                Vector3 l_PushDirection = transform.position - l_Shell.transform.position;
+                l_PushDirection.y = 0f;
+                Recoil(l_PushDirection);
+            }
+        }
+
+        else if (hit.gameObject.CompareTag("Bridge"))
             hit.rigidbody.AddForceAtPosition(-hit.normal*m_BridgeForce, hit.point);
         
         else
@@ -544,7 +572,7 @@ public class MarioController : MonoBehaviour, IRestartGameElement
                 GameController.GetGameController().EnterLevel(l_sceneName);
             }
         }
-        
+
         else if (other.GetComponentInParent<Enemy>() != null)
         {
             m_PlayerHealth.TakeDamage(1);
@@ -557,7 +585,41 @@ public class MarioController : MonoBehaviour, IRestartGameElement
             l_Enemy.SetHitState(-l_PushDir);
         }
     }
-        
+
+    private void HandleShellInteraction()
+    {
+        if (m_HeldShell != null)
+        {
+            m_HeldShell.Throw(transform.forward);
+            m_HeldShell = null;
+            return;
+        }
+
+        Collider[] l_NearbyColliders = Physics.OverlapSphere(m_CenterMario.position, m_ShellPickupRange);
+        KoopaShell l_ClosestShell = null;
+        float l_ClosestDistance = float.MaxValue;
+
+        foreach (Collider l_Collider in l_NearbyColliders)
+        {
+            KoopaShell l_Shell = l_Collider.GetComponentInParent<KoopaShell>();
+            if (l_Shell == null || !l_Shell.CanBePickedUp)
+                continue;
+
+            float l_Distance = (l_Shell.transform.position - m_CenterMario.position).sqrMagnitude;
+            if (l_Distance < l_ClosestDistance)
+            {
+                l_ClosestDistance = l_Distance;
+                l_ClosestShell = l_Shell;
+            }
+        }
+
+        if (l_ClosestShell != null)
+        {
+            if (l_ClosestShell.TryPickUp(m_ShellHoldPoint))
+                m_HeldShell = l_ClosestShell;
+        }
+    }
+
     public void Recoil(Vector3 HitDirection)
     {
         HitDirection.y = 0.0f;
@@ -643,6 +705,7 @@ public class MarioController : MonoBehaviour, IRestartGameElement
 
     public void RestartGame()
     {
+        m_HeldShell = null;
         m_CharacterController.enabled = false;
         transform.position = m_StartPosition;
         transform.rotation = m_StartRotation;
