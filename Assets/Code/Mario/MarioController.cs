@@ -663,15 +663,27 @@ public class MarioController : MonoBehaviour, IRestartGameElement
 
     public void Recoil(Vector3 HitDirection)
     {
-        HitDirection.y = 0.0f;
-        HitDirection.Normalize();
+        Vector3 l_HitDir = HitDirection;
+        l_HitDir.y = 0.0f;
+        l_HitDir.Normalize();
+
+        Vector3 l_Forward = transform.forward;
+        l_Forward.y = 0.0f;
+        l_Forward.Normalize();
+
+        float l_Dot = Vector3.Dot(l_Forward, l_HitDir);
+        
+        int l_HitId = l_Dot <= 0.0f ? 0 : 1;
+
+        m_Animator.SetInteger("HitID", l_HitId);
+        m_Animator.SetTrigger("Hit");
 
         m_IsGrounded = false;
         m_CanJump = false;
         SetIsJumping(true);
         SetIsFalling(false);
 
-        m_HorizontalVelocity = HitDirection * m_RecoilForce;
+        m_HorizontalVelocity = l_HitDir * m_RecoilForce;
         m_VerticalSpeed = m_RecoilVerticalSpeed;
     }
 
