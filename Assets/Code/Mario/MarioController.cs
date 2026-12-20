@@ -76,7 +76,7 @@ public class MarioController : MonoBehaviour, IRestartGameElement
     [Header("Bridge")]
     public float m_BridgeForce = 10.0f;
     
-    [Header("Goomba")]
+    [Header("Enemy")]
     public Transform m_CenterMario;
     public float m_MaxAngleToKillWithFeet = 30.0f;
     public float m_KillEnemyJumpSpeed = 8.0f;
@@ -452,12 +452,12 @@ public class MarioController : MonoBehaviour, IRestartGameElement
         if(hit.collider.CompareTag("Bridge"))
             hit.rigidbody.AddForceAtPosition(-hit.normal*m_BridgeForce, hit.point);
         
-        else if (hit.collider.CompareTag("Goomba"))
+        else
         {
-            GoombaEnemy l_Goomba = hit.collider.GetComponent<GoombaEnemy>();
-            if (CanKillWithFeet(hit.point))
+            Enemy l_Enemy = hit.collider.GetComponentInParent<Enemy>();
+            if (l_Enemy != null && CanKillWithFeet(hit.point))
             {
-                l_Goomba.Kill();
+                l_Enemy.Kill();
                 JumpOverEnemy();
             }
         }
@@ -545,16 +545,16 @@ public class MarioController : MonoBehaviour, IRestartGameElement
             }
         }
         
-        else if (other.CompareTag("Goomba"))
+        else if (other.GetComponentInParent<Enemy>() != null)
         {
             m_PlayerHealth.TakeDamage(1);
-            GoombaEnemy l_Goomba = other.GetComponent<GoombaEnemy>();
+            Enemy l_Enemy = other.GetComponentInParent<Enemy>();
             Vector3 l_PushDir = transform.position - other.transform.position;
             l_PushDir.y = 0.0f;
             l_PushDir.Normalize();
 
             Recoil(l_PushDir);
-            l_Goomba.SetHitState(-l_PushDir);
+            l_Enemy.SetHitState(-l_PushDir);
         }
     }
         
