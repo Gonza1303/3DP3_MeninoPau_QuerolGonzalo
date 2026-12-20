@@ -298,7 +298,6 @@ GameObject:
   - component: {fileID: 3689220787173003298}
   - component: {fileID: 5871328082452138212}
   - component: {fileID: 296072574860041299}
-  - component: {fileID: 908898524359053066}
   m_Layer: 3
   m_Name: Mario
   m_TagString: Player
@@ -317,7 +316,7 @@ Transform:
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 26.53, y: 9, z: 28.49}
   m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 1475283023195256554}
   m_Father: {fileID: 0}
@@ -388,7 +387,7 @@ MonoBehaviour:
   m_LongJumpId: 3
   m_LastPunchFinishedTime: 0
   m_PunchComboTime: 1
-  m_PlatformMaxAngle: 30
+  m_PlatformMaxAngle: 200
   m_BridgeForce: 10
   m_CenterMario: {fileID: 6132775511460882513}
   m_MaxAngleToKillWithFeet: 30
@@ -433,20 +432,6 @@ CharacterController:
   m_SkinWidth: 0.08
   m_MinMoveDistance: 0.001
   m_Center: {x: 0, y: 0.8, z: 0}
---- !u!114 &908898524359053066
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4846952374392759578}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 253aad0372df9a840b528f15368138fd, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerHealthManager
-  m_MaxHealth: 8
-  m_Lifes: 3
 --- !u!1 &8676673459230985670
 GameObject:
   m_ObjectHideFlags: 0

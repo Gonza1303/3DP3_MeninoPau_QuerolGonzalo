@@ -10,6 +10,8 @@ GameObject:
   m_Component:
   - component: {fileID: 8007399227101640557}
   - component: {fileID: 8493692173455682361}
+  - component: {fileID: 924222348177596457}
+  - component: {fileID: 6629545728434227557}
   m_Layer: 0
   m_Name: GameController
   m_TagString: Untagged
@@ -48,9 +50,34 @@ MonoBehaviour:
   m_DestroyObjects: {fileID: 2823070416411961065}
   m_GameOverPanel: {fileID: 0}
   m_PauseMenuPanel: {fileID: 0}
-  m_RestartKeyCode: 98
   m_GameOverRestartKeyCode: 2
   m_PauseKeyCode: 30
+--- !u!114 &924222348177596457
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 990325664793478811}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f26da3eaeffee824abb977ea35d90994, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CoinManager
+--- !u!114 &6629545728434227557
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 990325664793478811}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 253aad0372df9a840b528f15368138fd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerHealthManager
+  m_MaxHealth: 8
+  m_Lifes: 3
 --- !u!1 &3323943773212935670
 GameObject:
   m_ObjectHideFlags: 0

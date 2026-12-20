@@ -6,12 +6,13 @@ public class LifeItem : Item
 
     public override bool CanPick()
     {
-        return PlayerHealthManager.Instance.CanAddLife(m_LifePoints);
+        return PlayerHealthManager.Instance != null &&
+               PlayerHealthManager.Instance.CanAddLife(m_LifePoints);
     }
 
     public override void Pick()
     {
-        if (PlayerHealthManager.Instance != null &&
+        if (CanPick() &&
             PlayerHealthManager.Instance.AddLife(m_LifePoints))
         {
             base.Pick();

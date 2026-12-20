@@ -14,7 +14,6 @@ public class GameController : MonoBehaviour
     public GameObject m_PauseMenuPanel;
     static GameController m_GameController = null;
     
-    public Key m_RestartKeyCode = Key.F5;
     public Key m_GameOverRestartKeyCode = Key.Enter;
     public Key m_PauseKeyCode = Key.P;
     
@@ -22,10 +21,7 @@ public class GameController : MonoBehaviour
     
     MarioController m_Player;
     bool m_GameOver;
-    
-    List<GoombaEnemy> m_Enemies = new List<GoombaEnemy>();
-    
-    
+
     List<IRestartGameElement> m_RestartGameElements = new List<IRestartGameElement>();
     /*
     Turret m_CurrentTurretLaserAudio;
@@ -49,7 +45,17 @@ public class GameController : MonoBehaviour
         }
         else
         {
-            GameObject.Destroy(this);
+            m_GameController.m_DestroyObjects = m_DestroyObjects;
+            m_GameController.m_GameOverPanel = m_GameOverPanel;
+            m_GameController.m_PauseMenuPanel = m_PauseMenuPanel;
+            m_GameController.m_Fade = null;
+            m_GameController.m_RestartGameElements.Clear();
+            if (CoinManager.Instance != null)
+                m_GameController.AddRestartGameElement(CoinManager.Instance);
+            if (PlayerHealthManager.Instance != null)
+                m_GameController.AddRestartGameElement(PlayerHealthManager.Instance);
+            GameObject.Destroy(gameObject);
+            return;
         }
         SetGameOverPanel(false);
     }
@@ -58,12 +64,6 @@ public class GameController : MonoBehaviour
     {
         foreach (IRestartGameElement l_RestartGameElement in m_RestartGameElements)
             l_RestartGameElement.RestartGame();
-        
-        foreach (GoombaEnemy l_Enemy in m_Enemies)
-        {
-            if (l_Enemy != null)
-                l_Enemy.Restart();
-        }
     }
 
     public void AddRestartGameElement(IRestartGameElement l_RestartGameElement)
@@ -92,9 +92,6 @@ public class GameController : MonoBehaviour
             Pause(true);
         }
         
-        if (Keyboard.current[m_RestartKeyCode].wasPressedThisFrame)
-            Restart();
-
         //UpdateLaserAudio();
     }
     
@@ -172,10 +169,41 @@ public class GameController : MonoBehaviour
 
     public void Restart()
     {
+        bool l_WasGameOver = m_GameOver;
+        string l_SceneName = SceneManager.GetActiveScene().name;
         m_GameOver = false;
         SetGameOverPanel(false);
-        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
-        StartCoroutine(m_Fade.FadeOut());
+        Time.timeScale = 1f;
+        PlayerHealthManager l_PlayerHealthManager = PlayerHealthManager.Instance;
+        if (l_PlayerHealthManager != null)
+        {
+            if (l_WasGameOver && l_PlayerHealthManager.m_Lifes > 0)
+                l_PlayerHealthManager.RestartHealth();
+            else
+                l_PlayerHealthManager.ResetRun();
+        }
+
+        Fade l_Fade = m_Fade;
+        if (l_Fade == null)
+            l_Fade = FindObjectOfType<Fade>(true);
+
+        if (l_Fade != null)
+            StartCoroutine(l_Fade.FadeOut(() => SceneManager.LoadScene(l_SceneName)));
+        else
+            SceneManager.LoadScene(l_SceneName);
+    }
+
+    public void GameOver()
+    {
+        if (m_GameOver)
+            return;
+
+        m_GameOver = true;
+        if (m_Player != null)
+            m_Player.SetGameOver(true);
+        SetGameOverPanel(true);
+        Time.timeScale = 0f;
+
     }
 
     /*
@@ -381,17 +409,6 @@ public class GameController : MonoBehaviour
         return m_RefractionCubes;
     }
     */
-    
-    public void AddEnemy(GoombaEnemy enemy)
-    {
-        m_Enemies.Add(enemy);
-    }
-
-    public List<GoombaEnemy> GetEnemies()
-    {
-        return m_Enemies;
-    }
-    
     public void SetFade(Fade fade)
     {
         m_Fade = fade;

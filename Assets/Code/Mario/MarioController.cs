@@ -499,7 +499,9 @@ public class MarioController : MonoBehaviour, IRestartGameElement
         
         else if (other.CompareTag("Star"))
         {
-            other.GetComponent<LifeItem>().Pick();
+            LifeItem l_LifeItem = other.GetComponent<LifeItem>();
+            if (l_LifeItem.CanPick())
+                l_LifeItem.Pick();
         }
         /*
         else if (other.CompareTag("Checkpoint"))
@@ -586,7 +588,7 @@ public class MarioController : MonoBehaviour, IRestartGameElement
     {
         m_AttachedPlatform = null;
         var l_Euler = transform.rotation.eulerAngles;
-        l_Euler.y = 0.0f;
+        l_Euler.x = 0.0f;
         l_Euler.z = 0.0f;
         transform.rotation = Quaternion.Euler(l_Euler);
         transform.SetParent(null);
@@ -597,7 +599,7 @@ public class MarioController : MonoBehaviour, IRestartGameElement
         if (m_AttachedPlatform != null)
         {
             Vector3 l_Euler = transform.rotation.eulerAngles;
-            l_Euler.y = 0.0f;
+            l_Euler.x = 0.0f;
             l_Euler.z = 0.0f;
             transform.rotation = Quaternion.Euler(l_Euler);
         }
@@ -605,7 +607,7 @@ public class MarioController : MonoBehaviour, IRestartGameElement
     
     void OnTriggerExit(Collider other)
     {
-        if (other == m_AttachedPlatform)
+        if (other.CompareTag("Elevator") && other == m_AttachedPlatform)
         {
             DetachPlatform();
         }

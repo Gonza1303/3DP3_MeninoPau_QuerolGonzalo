@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
-public class GoombaEnemy : MonoBehaviour
+public class GoombaEnemy : MonoBehaviour, IRestartGameElement
 {
     enum TState
     {
@@ -58,12 +58,11 @@ public class GoombaEnemy : MonoBehaviour
     private void Start()
     {
         SetIdleState();
-        GameController.GetGameController().AddEnemy(this);
+        GameController.GetGameController().AddRestartGameElement(this);
     }
     
     private void Update()
     {
-        Debug.Log("Current State: " + m_CurrentState);
         switch (m_CurrentState)
         {
             case TState.IDLE:
@@ -146,7 +145,7 @@ public class GoombaEnemy : MonoBehaviour
         gameObject.SetActive(false);
     }
     
-    public void Restart()
+    public void RestartGame()
     {
         gameObject.SetActive(true);
         m_IsDying = false;

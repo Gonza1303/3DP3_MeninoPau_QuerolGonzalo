@@ -1,11 +1,15 @@
 using UnityEngine;
-using UnityEngine.Serialization;
 
-public class CoinItem : MonoBehaviour
+public class CoinItem : Item
 {
-    public void Pick()
+    public override bool CanPick()
+    {
+        return true;
+    }
+
+    public override void Pick()
     {
         DependencyInjector.GetDependency<CoinManager>().AddCoin();
-        gameObject.SetActive(false);
+        base.Pick();
     }
 }

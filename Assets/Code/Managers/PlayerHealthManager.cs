@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-public class PlayerHealthManager : MonoBehaviour
+public class PlayerHealthManager : MonoBehaviour, IRestartGameElement
 {
     public static PlayerHealthManager Instance { get; private set; }
     
@@ -9,46 +9,62 @@ public class PlayerHealthManager : MonoBehaviour
     public int m_Lifes = 3;
     private int m_CurrentHealth;
     private bool m_IsDead;
+    private int m_StartingLifes;
+
+    public int CurrentHealth => m_CurrentHealth;
     
     public Action<int> OnHealthUpdated;
     public Action<int> OnLifesUpdated;
 
     private void Awake()
     {
-        if (Instance == null) 
+        if (Instance != null && Instance != this)
         {
-            Instance = this;
-        }
-        else 
-        {
-            Destroy(gameObject);
+            Destroy(this);
+            return;
         }
         
+        Instance = this;
+        m_CurrentHealth = m_MaxHealth;
+        m_StartingLifes = m_Lifes;
         DependencyInjector.AddDependency<PlayerHealthManager>(this);
     }
     
     void Start()
     {
-        m_CurrentHealth = m_MaxHealth;
+        GameController.GetGameController().AddRestartGameElement(this);
         OnHealthUpdated?.Invoke(m_CurrentHealth);
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+            Instance = null;
     }
 
     public void TakeDamage(int damage)
     {
-        m_CurrentHealth -= damage;
+        if (m_IsDead || damage <= 0)
+            return;
+
+        m_CurrentHealth = Mathf.Max(0, m_CurrentHealth - damage);
         OnHealthUpdated?.Invoke(m_CurrentHealth);
         
-        if (m_CurrentHealth <= 0)
-        {
-            m_IsDead = true;
-            m_Lifes--;
-            //Falta veure com gestionar lo de quan et quedes sense vides
-            OnLifesUpdated?.Invoke(m_Lifes);
-        }
+        if (m_CurrentHealth > 0)
+            return;
+
+        m_IsDead = true;
+        m_Lifes = Mathf.Max(0, m_Lifes - 1);
+        OnLifesUpdated?.Invoke(m_Lifes);
+
+        GameController.GetGameController().GameOver();
     }
     
     public bool AddLife(int life)
     {
+        if (!CanAddLife(life))
+            return false;
+
         if (m_CurrentHealth + life > m_MaxHealth)
             m_CurrentHealth = m_MaxHealth;
         else
@@ -60,13 +76,28 @@ public class PlayerHealthManager : MonoBehaviour
     
     public bool CanAddLife(int life)
     {
-        return m_CurrentHealth < m_MaxHealth;
+        return life > 0 && m_CurrentHealth < m_MaxHealth;
     }
     
     public void RestartHealth()
     {
         m_CurrentHealth = m_MaxHealth;
+        m_IsDead = false;
         OnHealthUpdated?.Invoke(m_CurrentHealth);
+    }
+
+    public void RestartGame()
+    {
+        ResetRun();
+    }
+
+    public void ResetRun()
+    {
+        m_CurrentHealth = m_MaxHealth;
+        m_Lifes = m_StartingLifes;
+        m_IsDead = false;
+        OnHealthUpdated?.Invoke(m_CurrentHealth);
+        OnLifesUpdated?.Invoke(m_Lifes);
     }
 
     public bool IsDead()
