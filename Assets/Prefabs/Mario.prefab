@@ -112,6 +112,37 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 0.5
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &3351760342833831478
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1639684807375960203}
+  m_Layer: 3
+  m_Name: ShellHoldPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1639684807375960203
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3351760342833831478}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.742, z: 0.615}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1475283023195256554}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &3413443536245901766
 GameObject:
   m_ObjectHideFlags: 0
@@ -428,10 +459,9 @@ MonoBehaviour:
   m_RecoilForce: 6
   m_RecoilVerticalSpeed: 3
   m_ShellInteractionKeyControl: 19
-  m_ShellHoldPoint: {fileID: 0}
+  m_ShellHoldPoint: {fileID: 1639684807375960203}
   m_ShellPickupRange: 1.5
   m_Checkpoints: []
-  m_CheckpointDoors: []
   m_CheckPointSFX: {fileID: 0}
   m_RightKeyControl: 18
   m_LeftKeyControl: 15
@@ -748,6 +778,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 400098, guid: 2c49a169fa02b2545921fcc829011ecb, type: 3}
       insertIndex: -1
       addedObject: {fileID: 644102520641970083}
+    - targetCorrespondingSourceObject: {fileID: 400098, guid: 2c49a169fa02b2545921fcc829011ecb, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1639684807375960203}
     - targetCorrespondingSourceObject: {fileID: 400038, guid: 2c49a169fa02b2545921fcc829011ecb, type: 3}
       insertIndex: -1
       addedObject: {fileID: 6132775511460882513}

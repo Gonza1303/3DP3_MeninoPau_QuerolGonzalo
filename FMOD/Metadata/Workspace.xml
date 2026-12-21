@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <objects serializationModel="Studio.02.04.00">
 	<object class="Workspace" id="{e88f967b-e69e-4ad8-a3d9-fb76be012b87}">
+		<property name="builtBanksOutputDirectory" />
 		<relationship name="masterEventFolder">
 			<destination>{9f81207c-282b-41bd-b089-258195316590}</destination>
 		</relationship>

@@ -43,7 +43,6 @@ public class PortalController : MonoBehaviour
     
     [Header("Checkpoint Positions")]
     public List<Transform> m_Checkpoints = new List<Transform>();
-    public List<GameObject> m_CheckpointDoors = new List<GameObject>();
     private int m_CurrentCheckpointIndex = -1;
     
     [Header("Angle Locking")]
@@ -229,7 +228,6 @@ public class PortalController : MonoBehaviour
                     if (i > m_CurrentCheckpointIndex)
                     {
                         m_CurrentCheckpointIndex = i;
-                        m_CheckpointDoors[i].SetActive(true);
                         //AudioManager.Instance.PlaySFXClip(m_CheckPointSFX, transform, 1.0f);
                     }
 

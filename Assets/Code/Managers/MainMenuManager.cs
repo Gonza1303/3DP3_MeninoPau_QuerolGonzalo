@@ -56,7 +56,7 @@ public class MainMenuManager : MonoBehaviour
 
     public void LoadLevel()
     {
-        AudioManager.Instance.StopMusic();
+        SoundManager.Instance.StopMusic();
         SceneManager.LoadScene("Castle");
     }
 }

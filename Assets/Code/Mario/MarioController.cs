@@ -98,7 +98,6 @@ public class MarioController : MonoBehaviour, IRestartGameElement
 
     [Header("Checkpoint Positions")]
     public List<Transform> m_Checkpoints = new List<Transform>();
-    public List<GameObject> m_CheckpointDoors = new List<GameObject>();
     [SerializeField] private AudioClip m_CheckPointSFX;
     private int m_CurrentCheckpointIndex = -1;
     private static string s_CheckpointScene;
@@ -553,7 +552,7 @@ public class MarioController : MonoBehaviour, IRestartGameElement
                 l_LifeItem.Pick();
         }
 
-        else if (other.CompareTag("Checkpoint"))
+        else if (HasCheckpointTagInParents(other.transform))
         {
             if (m_Checkpoints == null)
                 return;
@@ -574,11 +573,6 @@ public class MarioController : MonoBehaviour, IRestartGameElement
                         m_CurrentCheckpointIndex = i;
                         s_CheckpointScene = SceneManager.GetActiveScene().name;
                         s_CheckpointIndex = i;
-
-                        if (m_CheckpointDoors != null &&
-                            i < m_CheckpointDoors.Count &&
-                            m_CheckpointDoors[i] != null)
-                            m_CheckpointDoors[i].SetActive(true);
 /*
                         if (m_CheckPointSFX != null && SFXManager.Instance != null)
                             SFXManager.Instance.PlaySFXClip(m_CheckPointSFX, transform, 1.0f);*/
@@ -587,7 +581,6 @@ public class MarioController : MonoBehaviour, IRestartGameElement
                     break;
                 }
             }
-
         }
         
         else if (other.CompareTag("Finish"))
@@ -616,6 +609,19 @@ public class MarioController : MonoBehaviour, IRestartGameElement
             Recoil(l_PushDir);
             l_Enemy.SetHitState(-l_PushDir);
         }
+    }
+
+    private bool HasCheckpointTagInParents(Transform l_Transform)
+    {
+        while (l_Transform != null)
+        {
+            if (l_Transform.CompareTag("Checkpoint"))
+                return true;
+
+            l_Transform = l_Transform.parent;
+        }
+
+        return false;
     }
 
     private void HandleShellInteraction()
@@ -797,15 +803,6 @@ public class MarioController : MonoBehaviour, IRestartGameElement
         transform.SetPositionAndRotation(l_Checkpoint.position, l_Checkpoint.rotation);
         m_CharacterController.enabled = true;
         m_LastPlayerPosition = l_Checkpoint.position;
-
-        if (m_CheckpointDoors == null)
-            return;
-
-        for (int i = 0; i <= m_CurrentCheckpointIndex && i < m_CheckpointDoors.Count; i++)
-        {
-            if (m_CheckpointDoors[i] != null)
-                m_CheckpointDoors[i].SetActive(true);
-        }
     }
 
     public static void ClearCheckpointProgress()

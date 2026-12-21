@@ -1038,6 +1038,22 @@ PrefabInstance:
       propertyPath: m_sharedMaterial
       value: 
       objectReference: {fileID: -6733100123608624475, guid: 5586d9895cebe80419d306a9d23b6e21, type: 2}
+    - target: {fileID: 8465533092602581254, guid: 855e17281ee7689449276dc1212f2e27, type: 3}
+      propertyPath: m_Value
+      value: 70
+      objectReference: {fileID: 0}
+    - target: {fileID: 8465533092602581254, guid: 855e17281ee7689449276dc1212f2e27, type: 3}
+      propertyPath: m_MaxValue
+      value: 100
+      objectReference: {fileID: 0}
+    - target: {fileID: 8465533092602581254, guid: 855e17281ee7689449276dc1212f2e27, type: 3}
+      propertyPath: m_MinValue
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8465533092602581254, guid: 855e17281ee7689449276dc1212f2e27, type: 3}
+      propertyPath: m_OnValueChanged.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: SoundManager, Assembly-CSharp
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -1202,8 +1218,24 @@ PrefabInstance:
       value: 
       objectReference: {fileID: -6733100123608624475, guid: 5586d9895cebe80419d306a9d23b6e21, type: 2}
     - target: {fileID: 8465533092602581254, guid: 855e17281ee7689449276dc1212f2e27, type: 3}
+      propertyPath: m_Value
+      value: 70
+      objectReference: {fileID: 0}
+    - target: {fileID: 8465533092602581254, guid: 855e17281ee7689449276dc1212f2e27, type: 3}
+      propertyPath: m_MaxValue
+      value: 100
+      objectReference: {fileID: 0}
+    - target: {fileID: 8465533092602581254, guid: 855e17281ee7689449276dc1212f2e27, type: 3}
+      propertyPath: m_MinValue
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8465533092602581254, guid: 855e17281ee7689449276dc1212f2e27, type: 3}
       propertyPath: m_OnValueChanged.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
       value: SetSFXVolume
+      objectReference: {fileID: 0}
+    - target: {fileID: 8465533092602581254, guid: 855e17281ee7689449276dc1212f2e27, type: 3}
+      propertyPath: m_OnValueChanged.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: SoundManager, Assembly-CSharp
       objectReference: {fileID: 0}
     - target: {fileID: 72685880331111013, guid: a5d059627c5e2c747b646a9d4bdc085b, type: 3}
       propertyPath: m_SizeDelta.x
@@ -1420,8 +1452,24 @@ PrefabInstance:
       value: 
       objectReference: {fileID: -6733100123608624475, guid: 5586d9895cebe80419d306a9d23b6e21, type: 2}
     - target: {fileID: 8465533092602581254, guid: 855e17281ee7689449276dc1212f2e27, type: 3}
+      propertyPath: m_Value
+      value: 70
+      objectReference: {fileID: 0}
+    - target: {fileID: 8465533092602581254, guid: 855e17281ee7689449276dc1212f2e27, type: 3}
+      propertyPath: m_MaxValue
+      value: 100
+      objectReference: {fileID: 0}
+    - target: {fileID: 8465533092602581254, guid: 855e17281ee7689449276dc1212f2e27, type: 3}
+      propertyPath: m_MinValue
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8465533092602581254, guid: 855e17281ee7689449276dc1212f2e27, type: 3}
       propertyPath: m_OnValueChanged.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
       value: SetMusicVolume
+      objectReference: {fileID: 0}
+    - target: {fileID: 8465533092602581254, guid: 855e17281ee7689449276dc1212f2e27, type: 3}
+      propertyPath: m_OnValueChanged.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: SoundManager, Assembly-CSharp
       objectReference: {fileID: 0}
     - target: {fileID: 5913302618139170991, guid: a5d059627c5e2c747b646a9d4bdc085b, type: 3}
       propertyPath: m_AnchorMax.x

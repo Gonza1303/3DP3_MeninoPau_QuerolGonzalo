@@ -7,6 +7,9 @@ public class SoundManager : MonoBehaviour
 {
     public static SoundManager Instance { get; private set; }
 
+    private const string VolumeSettingsVersionKey = "Audio.VolumeSettingsVersion";
+    private const int CurrentVolumeSettingsVersion = 1;
+
     [Header("Master (%)")]
     [SerializeField] private bool m_MuteAll;
     [SerializeField, Range(0f, 100f)] private float m_Master = 100f;
@@ -42,11 +45,37 @@ public class SoundManager : MonoBehaviour
 
         Instance = this;
         DontDestroyOnLoad(gameObject);
+        MigrateLegacyVolumePreferences();
         m_Master = PlayerPrefs.GetFloat("Audio.Master", m_Master);
         m_Music = PlayerPrefs.GetFloat("Audio.Music", m_Music);
         m_SFX = PlayerPrefs.GetFloat("Audio.SFX", m_SFX);
         m_UI = PlayerPrefs.GetFloat("Audio.UI", m_UI);
         m_MuteAll = PlayerPrefs.GetInt("Audio.MuteAll", m_MuteAll ? 1 : 0) != 0;
+    }
+
+    private static void MigrateLegacyVolumePreferences()
+    {
+        int l_Version = PlayerPrefs.GetInt(VolumeSettingsVersionKey, 0);
+        if (l_Version >= CurrentVolumeSettingsVersion)
+            return;
+
+        MigrateLegacyVolumePreference("Audio.Master");
+        MigrateLegacyVolumePreference("Audio.Music");
+        MigrateLegacyVolumePreference("Audio.SFX");
+        MigrateLegacyVolumePreference("Audio.UI");
+
+        PlayerPrefs.SetInt(VolumeSettingsVersionKey, CurrentVolumeSettingsVersion);
+        PlayerPrefs.Save();
+    }
+
+    private static void MigrateLegacyVolumePreference(string l_Key)
+    {
+        if (!PlayerPrefs.HasKey(l_Key))
+            return;
+
+        float l_Value = PlayerPrefs.GetFloat(l_Key);
+        if (l_Value > 0f && l_Value <= 1f)
+            PlayerPrefs.SetFloat(l_Key, l_Value * 100f);
     }
 
     private void OnDestroy()
@@ -106,6 +135,18 @@ public class SoundManager : MonoBehaviour
         m_UI = Mathf.Clamp(percent, 0f, 100f);
         PlayerPrefs.SetFloat("Audio.UI", m_UI);
         ApplyMix();
+    }
+
+    public void StopMusic()
+    {
+        StudioEventEmitter l_MusicEmitter = GetComponent<StudioEventEmitter>();
+        if (l_MusicEmitter == null)
+        {
+            Debug.LogWarning("SoundManager has no FMOD music emitter to stop.", this);
+            return;
+        }
+
+        l_MusicEmitter.Stop();
     }
 
     private void ApplyMix()

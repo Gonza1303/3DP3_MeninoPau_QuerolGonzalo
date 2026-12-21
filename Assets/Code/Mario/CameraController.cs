@@ -17,7 +17,7 @@ public class CameraController : MonoBehaviour
     [SerializeField] private float m_IdleTransitionDuration = 1.2f;
 
     public LayerMask m_LayerMask;
-    public float m_AvoidWallsDistance = 5.0f;
+    public float m_AvoidWallsDistance = 0.2f;
     private bool m_IsTransitioningToIdleWaypoint;
     private float m_IdleTransitionElapsed;
     private float m_IdleStartYaw;
@@ -123,15 +123,14 @@ public class CameraController : MonoBehaviour
         float l_CameraDistance = m_IsTransitioningToIdleWaypoint
             ? m_IdleTransitionDistance
             : Mathf.Clamp(l_Distance, m_MinDistance, m_MaxDistance);
-        Vector3 l_DesiredPosition = m_LookAt.position + l_Direction * l_CameraDistance;
-        
         Ray l_Ray = new Ray(m_LookAt.position, l_Direction);
         if (Physics.Raycast(l_Ray, out RaycastHit l_RaycastHit, l_CameraDistance, m_LayerMask.value,
                 QueryTriggerInteraction.Ignore))
         {
-            l_DesiredPosition = l_RaycastHit.point - l_Direction * m_AvoidWallsDistance;
+            l_CameraDistance = Mathf.Max(0.1f, l_RaycastHit.distance - m_AvoidWallsDistance);
         }
-        
+
+        Vector3 l_DesiredPosition = m_LookAt.position + l_Direction * l_CameraDistance;
         transform.position = l_DesiredPosition;
 
         transform.LookAt(m_LookAt.position);

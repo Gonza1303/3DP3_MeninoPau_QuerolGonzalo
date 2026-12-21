@@ -167,9 +167,15 @@ public class GameController : MonoBehaviour
     public void Exit()
     {
         Pause(false);
+        if (SoundManager.Instance != null)
+            SoundManager.Instance.StopMusic();
+        else
+            Debug.LogWarning("FMOD SoundManager is unavailable; cannot stop music on exit.", this);
+
         m_LastLevelPlayed = "";
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
+        
         SceneManager.LoadScene("MainMenu");
     }
 
@@ -182,6 +188,9 @@ public class GameController : MonoBehaviour
         SetGameOverPanel(false);
         Time.timeScale = 1f;
         PlayerHealthManager l_PlayerHealthManager = PlayerHealthManager.Instance;
+        bool l_ReturnToMainMenu = l_WasGameOver &&
+                                  l_PlayerHealthManager != null &&
+                                  l_PlayerHealthManager.m_Lifes <= 0;
         if (l_PlayerHealthManager != null)
         {
             if (l_WasGameOver && l_PlayerHealthManager.m_Lifes > 0)
@@ -195,14 +204,22 @@ public class GameController : MonoBehaviour
         else
             MarioController.ClearCheckpointProgress();
 
+        string l_TargetSceneName = l_ReturnToMainMenu ? "MainMenu" : l_SceneName;
+        if (l_ReturnToMainMenu)
+        {
+            m_LastLevelPlayed = "";
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+        }
+
         Fade l_Fade = m_Fade;
         if (l_Fade == null)
             l_Fade = FindObjectOfType<Fade>(true);
 
         if (l_Fade != null)
-            StartCoroutine(l_Fade.FadeOut(() => SceneManager.LoadScene(l_SceneName)));
+            StartCoroutine(l_Fade.FadeOut(() => SceneManager.LoadScene(l_TargetSceneName)));
         else
-            SceneManager.LoadScene(l_SceneName);
+            SceneManager.LoadScene(l_TargetSceneName);
     }
 
     public void GameOver()
@@ -214,6 +231,11 @@ public class GameController : MonoBehaviour
         if (m_Player != null)
             m_Player.SetGameOver(true);
         SetGameOverPanel(true);
+        if (SoundManager.Instance != null)
+            SoundManager.Instance.StopMusic();
+        else
+            Debug.LogWarning("FMOD SoundManager is unavailable; cannot stop music on game over.", this);
+
         Time.timeScale = 0f;
     }
 

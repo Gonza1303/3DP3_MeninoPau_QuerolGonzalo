@@ -27,6 +27,33 @@ MonoBehaviour:
   MinDistance: 1
   MaxDistance: 20
   Length: 1928
+--- !u!114 &-8117767341363394699
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/Music/TetravexVideo
+  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
+  Path: event:/Music/TetravexVideo
+  Guid:
+    Data1: -1257676245
+    Data2: 1160129477
+    Data3: -1635730271
+    Data4: -1568302411
+  Banks:
+  - {fileID: 6735625504445671220}
+  IsStream: 1
+  Is3D: 0
+  IsOneShot: 1
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 2152753
 --- !u!114 &-8112067046259016129
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -123,7 +150,7 @@ MonoBehaviour:
   Path: FMOD/Build/Desktop/SFX.bank
   Name: SFX
   StudioPath: bank:/SFX
-  lastModified: 639333963740279018
+  lastModified: 639334126152795263
   FileSizes:
   - Name: Desktop
     Value: 1112832
@@ -251,10 +278,10 @@ MonoBehaviour:
   Path: FMOD/Build/Desktop/Master.strings.bank
   Name: Master.strings
   StudioPath: bank:/Master.strings
-  lastModified: 639333963738356472
+  lastModified: 639334126148708424
   FileSizes:
   - Name: Desktop
-    Value: 2460
+    Value: 2504
   Exists: 1
 --- !u!114 &-3741447023878067197
 MonoBehaviour:
@@ -434,6 +461,7 @@ MonoBehaviour:
   - {fileID: 3713369714178835776}
   - {fileID: -8630208767927260111}
   - {fileID: 5932619630639943743}
+  - {fileID: -8117767341363394699}
   EditorParameters:
   - {fileID: 2630026235786189040}
   MasterBanks:
@@ -441,7 +469,7 @@ MonoBehaviour:
   StringsBanks:
   - {fileID: -5283410798505520760}
   cacheVersion: 132096
-  cacheTime: 639333963740279018
+  cacheTime: 639334126152795263
   SerializableEventsDict:
   - key: event:/Music/IntroMusic
     index: 0
@@ -491,6 +519,8 @@ MonoBehaviour:
     index: 22
   - key: event:/SFX/Mario/Camera
     index: 23
+  - key: event:/Music/TetravexVideo
+    index: 24
 --- !u!114 &244316807855593969
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -587,7 +617,7 @@ MonoBehaviour:
   Path: FMOD/Build/Desktop/Master.bank
   Name: Master
   StudioPath: bank:/Master
-  lastModified: 639333963738320980
+  lastModified: 639334042283530519
   FileSizes:
   - Name: Desktop
     Value: 3052
@@ -751,7 +781,7 @@ MonoBehaviour:
   Parameters: []
   MinDistance: 1
   MaxDistance: 20
-  Length: 2937
+  Length: 2000
 --- !u!114 &5932619630639943743
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -872,10 +902,10 @@ MonoBehaviour:
   Path: FMOD/Build/Desktop/Music.bank
   Name: Music
   StudioPath: bank:/Music
-  lastModified: 639333963738888624
+  lastModified: 639334126152431572
   FileSizes:
   - Name: Desktop
-    Value: 1648384
+    Value: 22335808
   Exists: 1
 --- !u!114 &8336446033373585375
 MonoBehaviour:
