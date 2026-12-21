@@ -12,6 +12,7 @@ public class GameController : MonoBehaviour
     public Transform m_DestroyObjects;
     public GameObject m_GameOverPanel;
     public GameObject m_PauseMenuPanel;
+    public GameObject m_WinningPanel;
     static GameController m_GameController = null;
     
     public Key m_GameOverRestartKeyCode = Key.Enter;
@@ -21,6 +22,7 @@ public class GameController : MonoBehaviour
     
     MarioController m_Player;
     bool m_GameOver;
+    private bool m_Won;
 
     List<IRestartGameElement> m_RestartGameElements = new List<IRestartGameElement>();
     /*
@@ -38,7 +40,7 @@ public class GameController : MonoBehaviour
 
     private void Awake()
     {
-        if(m_GameController==null)
+        if (m_GameController == null)
         {
             m_GameController = this;
             GameObject.DontDestroyOnLoad(gameObject);
@@ -48,6 +50,8 @@ public class GameController : MonoBehaviour
             m_GameController.m_DestroyObjects = m_DestroyObjects;
             m_GameController.m_GameOverPanel = m_GameOverPanel;
             m_GameController.m_PauseMenuPanel = m_PauseMenuPanel;
+            m_GameController.m_WinningPanel = m_WinningPanel;
+            m_GameController.SetWinningPanel(false);
             m_GameController.m_Fade = null;
             m_GameController.m_RestartGameElements.Clear();
             if (CoinManager.Instance != null)
@@ -58,6 +62,7 @@ public class GameController : MonoBehaviour
             return;
         }
         SetGameOverPanel(false);
+        SetWinningPanel(false);
     }
 
     public void RestartGame()
@@ -79,7 +84,7 @@ public class GameController : MonoBehaviour
     
     public void Update()
     {
-        if (m_GameOver)
+        if (m_GameOver || m_Won)
         {
             if (Keyboard.current[m_GameOverRestartKeyCode].wasPressedThisFrame)
                 Restart();
@@ -134,6 +139,7 @@ public class GameController : MonoBehaviour
         }*/
 
         m_GameOver = false;
+        m_Won = false;
         SceneManager.LoadScene("Castle");
     }
     
@@ -172,6 +178,7 @@ public class GameController : MonoBehaviour
         bool l_WasGameOver = m_GameOver;
         string l_SceneName = SceneManager.GetActiveScene().name;
         m_GameOver = false;
+        m_Won = false;
         SetGameOverPanel(false);
         Time.timeScale = 1f;
         PlayerHealthManager l_PlayerHealthManager = PlayerHealthManager.Instance;
@@ -200,7 +207,7 @@ public class GameController : MonoBehaviour
 
     public void GameOver()
     {
-        if (m_GameOver)
+        if (m_GameOver || m_Won)
             return;
 
         m_GameOver = true;
@@ -210,6 +217,24 @@ public class GameController : MonoBehaviour
         Time.timeScale = 0f;
     }
 
+    public void Win()
+    {
+        if (m_Won || m_GameOver)
+            return;
+
+        m_Won = true;
+        if (m_Player != null)
+            m_Player.SetGameOver(true);
+        SetWinningPanel(true);
+        Time.timeScale = 0f;
+    }
+
+    private void SetWinningPanel(bool active)
+    {
+        if (m_WinningPanel != null)
+            m_WinningPanel.SetActive(active);
+    }
+    
     /*
     private void UpdateLaserAudio()
     {

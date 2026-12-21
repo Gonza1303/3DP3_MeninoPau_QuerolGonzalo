@@ -124,6 +124,7 @@ public class MarioController : MonoBehaviour, IRestartGameElement
     bool m_GameOver;
     bool m_IsBeingKilled;
     bool m_MovementDisabled;
+    
 
     void Awake()
     {
@@ -588,12 +589,11 @@ public class MarioController : MonoBehaviour, IRestartGameElement
             }
 
         }
-        /*
+        
         else if (other.CompareTag("Finish"))
         {
-            WinImage.SetActive(true);
-            m_Win = true;
-        }*/
+            GameController.GetGameController().Win();
+        }
         
         else if (other.CompareTag("ScenePortal"))
         {
