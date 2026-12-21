@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using System.Collections;
 
 public class PlayerHealthManager : MonoBehaviour, IRestartGameElement
 {
@@ -15,6 +16,9 @@ public class PlayerHealthManager : MonoBehaviour, IRestartGameElement
     
     public Action<int> OnHealthUpdated;
     public Action<int> OnLifesUpdated;
+    public Action OnDiedByDamage;
+    
+    public float m_DeathGameOverDelay = 1.5f;
 
     private void Awake()
     {
@@ -49,11 +53,11 @@ public class PlayerHealthManager : MonoBehaviour, IRestartGameElement
 
         m_CurrentHealth = Mathf.Max(0, m_CurrentHealth - damage);
         OnHealthUpdated?.Invoke(m_CurrentHealth);
-        
+    
         if (m_CurrentHealth > 0)
             return;
 
-        HandleDeath();
+        HandleDeath(true);
     }
 
     public void Kill()
@@ -63,10 +67,10 @@ public class PlayerHealthManager : MonoBehaviour, IRestartGameElement
 
         m_CurrentHealth = 0;
         OnHealthUpdated?.Invoke(m_CurrentHealth);
-        HandleDeath();
+        HandleDeath(false);
     }
 
-    private void HandleDeath()
+    private void HandleDeath(bool fromDamage)
     {
         if (m_IsDead)
             return;
@@ -75,6 +79,20 @@ public class PlayerHealthManager : MonoBehaviour, IRestartGameElement
         m_Lifes = Mathf.Max(0, m_Lifes - 1);
         OnLifesUpdated?.Invoke(m_Lifes);
 
+        if (fromDamage)
+        {
+            OnDiedByDamage?.Invoke();
+            StartCoroutine(DelayedGameOver());
+        }
+        else
+        {
+            GameController.GetGameController().GameOver();
+        }
+    }
+
+    private IEnumerator DelayedGameOver()
+    {
+        yield return new WaitForSeconds(m_DeathGameOverDelay);
         GameController.GetGameController().GameOver();
     }
     

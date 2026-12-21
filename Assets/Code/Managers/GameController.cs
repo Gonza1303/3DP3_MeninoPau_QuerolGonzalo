@@ -208,7 +208,6 @@ public class GameController : MonoBehaviour
             m_Player.SetGameOver(true);
         SetGameOverPanel(true);
         Time.timeScale = 0f;
-
     }
 
     /*

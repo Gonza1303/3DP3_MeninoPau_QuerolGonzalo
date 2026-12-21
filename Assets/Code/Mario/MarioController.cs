@@ -146,6 +146,8 @@ public class MarioController : MonoBehaviour, IRestartGameElement
 
         GameController.GetGameController().AddRestartGameElement(this);
         m_PlayerHealth = PlayerHealthManager.Instance;
+        if (m_PlayerHealth != null)
+            m_PlayerHealth.OnDiedByDamage += PlayDeathAnimation;
         RestoreCheckpoint();
     }
 
@@ -672,6 +674,9 @@ public class MarioController : MonoBehaviour, IRestartGameElement
         m_Animator.SetInteger("HitID", l_HitId);
         m_Animator.SetTrigger("Hit");
 
+        if (m_IsBeingKilled)
+            return;
+        
         m_IsGrounded = false;
         m_CanJump = false;
         SetIsJumping(true);
@@ -767,6 +772,8 @@ public class MarioController : MonoBehaviour, IRestartGameElement
         m_HorizontalVelocity = Vector3.zero;
         m_VerticalSpeed = 0f;
         m_LastPlayerPosition = l_RespawnPosition;
+        m_IsBeingKilled = false;
+        m_Animator.SetBool("Death", false);
     }
 
     private void RestoreCheckpoint()
@@ -815,5 +822,18 @@ public class MarioController : MonoBehaviour, IRestartGameElement
             return null;
 
         return m_Checkpoints[m_CurrentCheckpointIndex];
+    }
+    
+    private void OnDestroy()
+    {
+        if (m_PlayerHealth != null)
+            m_PlayerHealth.OnDiedByDamage -= PlayDeathAnimation;
+    }
+
+    private void PlayDeathAnimation()
+    {
+        m_IsBeingKilled = true;
+        m_HorizontalVelocity = Vector3.zero;
+        m_Animator.SetBool("Death", true);
     }
 }

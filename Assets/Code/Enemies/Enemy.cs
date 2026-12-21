@@ -12,6 +12,8 @@ public abstract class Enemy : MonoBehaviour, IRestartGameElement
     public event Action OnHitMario;
     public event Action OnKilledMario;
 
+    PlayerHealthManager m_PlayerHealth;
+
     private enum TState
     {
         IDLE = 0,
@@ -68,6 +70,7 @@ public abstract class Enemy : MonoBehaviour, IRestartGameElement
     {
         SetIdleState();
         GameController.GetGameController().AddRestartGameElement(this);
+        m_PlayerHealth = PlayerHealthManager.Instance;
     }
 
     protected virtual void Update()
@@ -198,7 +201,7 @@ public abstract class Enemy : MonoBehaviour, IRestartGameElement
 
     protected virtual void UpdatePatrolState()
     {
-        if (SeesPlayer())
+        if (SeesPlayer() && !m_PlayerHealth.IsDead())
         {
             SetChaseState();
             return;
@@ -254,7 +257,7 @@ public abstract class Enemy : MonoBehaviour, IRestartGameElement
         Vector3 l_PlayerPosition = GetPlayerPosition();
         Vector3 l_DirectionToPlayer = l_PlayerPosition - transform.position;
 
-        if (l_DirectionToPlayer.magnitude > m_MaxChaseDistance)
+        if (l_DirectionToPlayer.magnitude > m_MaxChaseDistance || m_PlayerHealth.IsDead())
         {
             SetPatrolState();
             return;
